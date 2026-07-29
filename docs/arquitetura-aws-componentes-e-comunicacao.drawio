@@ -1,0 +1,111 @@
+<mxfile host="Electron" agent="Codex" compressed="false">
+  <diagram id="poc-document-intelligence" name="Componentes AWS">
+    <mxGraphModel dx="2054" dy="2321" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1120" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=30;fontStyle=1;fontColor=#232F3E;" value="Poc-document-intelligence — Arquitetura mínima" vertex="1">
+          <mxGeometry height="40" width="730" x="10" y="-1110" as="geometry" />
+        </mxCell>
+        <mxCell id="cloud" parent="1" style="shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud;verticalAlign=top;align=left;grIconSize=40;spacingLeft=48;spacingTop=8;fillColor=none;strokeColor=#5A6C86;fontColor=#232F3E;fontFamily=Helvetica;fontSize=16;fontStyle=1;container=0;pointerEvents=0;collapsible=0;" value="Conta AWS / us-east-1" vertex="1">
+          <mxGeometry height="1000" width="1500" x="220" y="-1040" as="geometry" />
+        </mxCell>
+        <mxCell id="weblane" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F5F7;strokeColor=#AAB7B8;fontColor=#232F3E;fontFamily=Helvetica;fontSize=14;fontStyle=1;container=0;pointerEvents=0;collapsible=0;" value="" vertex="1">
+          <mxGeometry height="850" width="1360" x="280" y="-960" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="shape=mxgraph.aws4.user;whiteSpace=wrap;html=1;fillColor=#232F3D;strokeColor=none;fontColor=#232F3E;fontFamily=Helvetica;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;align=center;aspect=fixed;" value="Usuário" vertex="1">
+          <mxGeometry height="78" width="78" x="60" y="-740" as="geometry" />
+        </mxCell>
+        <mxCell id="s3web" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#7AA116;strokeColor=#ffffff;fontColor=#232F3E;fontFamily=Helvetica;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;aspect=fixed;" value="Amazon S3&lt;br&gt;Para armazenar os Arquivos (PDFs)" vertex="1">
+          <mxGeometry height="78" width="78" x="720" y="-500" as="geometry" />
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-6" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="lambdaapi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;fillColor=#E7157B;strokeColor=#ffffff;fontColor=#232F3E;fontFamily=Helvetica;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;aspect=fixed;" value="Amazon API Gateway&lt;br&gt;HTTP API" vertex="1">
+          <mxGeometry height="78" width="78" x="720" y="-740" as="geometry" />
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-16" edge="1" parent="1" source="lambdaapi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="dynamodb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-17" connectable="0" parent="C8-LOWfakXRmPAwo7rT7-16" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];labelBackgroundColor=none;" value="Salva Status e Json Final" vertex="1">
+          <mxGeometry relative="1" x="-0.1429" as="geometry">
+            <mxPoint x="71" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lambdaapi" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;strokeColor=#ffffff;fontColor=#232F3E;fontFamily=Helvetica;fontSize=11;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;aspect=fixed;" value="AWS Lambda&lt;br&gt;API" vertex="1">
+          <mxGeometry height="78" width="78" x="1010" y="-740" as="geometry" />
+        </mxCell>
+        <mxCell id="dynamodb" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;fillColor=#C925D1;strokeColor=#ffffff;fontColor=#232F3E;fontFamily=Helvetica;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;aspect=fixed;" value="Amazon DynamoDB" vertex="1">
+          <mxGeometry height="78" width="78" x="1010" y="-930" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=1;strokeColor=#000000;fontFamily=Helvetica;fontSize=11;labelBackgroundColor=none;" target="cloudfront" value="Acessa SPA">
+          <mxGeometry relative="1" x="0.0031" y="9" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="370" y="-700" />
+              <mxPoint x="370" y="-700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cloudfront" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;fillColor=#8C4FFF;strokeColor=#ffffff;fontColor=#232F3E;fontFamily=Helvetica;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;aspect=fixed;" value="Amazon CloudFront&lt;br&gt;SPA (FrontEnd)" vertex="1">
+          <mxGeometry height="78" width="78" x="434" y="-740" as="geometry" />
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-2" edge="1" parent="1" source="cloudfront" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.026;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-5" connectable="0" parent="C8-LOWfakXRmPAwo7rT7-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];labelBackgroundColor=none;" value="Confirmação de Upload" vertex="1">
+          <mxGeometry relative="1" x="0.3522" y="3" as="geometry">
+            <mxPoint x="-24" y="-9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-7" edge="1" parent="1" source="lambdaapi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="bedrock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-18" connectable="0" parent="C8-LOWfakXRmPAwo7rT7-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];labelBackgroundColor=none;" value="Invoca o job assíncrono do Bedrock Data Automation" vertex="1">
+          <mxGeometry relative="1" x="-0.4306" y="1" as="geometry">
+            <mxPoint x="67" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="bedrock" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.bedrock;fillColor=#01A88D;strokeColor=#ffffff;fontColor=#232F3E;fontFamily=Helvetica;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;aspect=fixed;" value="Amazon Bedrock&lt;br&gt;Data Automation&lt;br&gt;Blueprints" vertex="1">
+          <mxGeometry height="78" width="78" x="1249" y="-620" as="geometry" />
+        </mxCell>
+        <mxCell id="kms" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.key_management_service;fillColor=#DD344C;strokeColor=#ffffff;fontColor=#232F3E;fontFamily=Helvetica;fontSize=12;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;aspect=fixed;" value="AWS KMS&lt;br&gt;criptografia" vertex="1">
+          <mxGeometry height="78" width="78" x="1010" y="-500" as="geometry" />
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-11" edge="1" parent="1" source="bedrock" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.987;entryY=0.564;entryDx=0;entryDy=0;entryPerimeter=0;" target="kms">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1290" y="-456" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-12" connectable="0" parent="C8-LOWfakXRmPAwo7rT7-11" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];labelBackgroundColor=none;" value="Acessa o Arquivo" vertex="1">
+          <mxGeometry relative="1" x="0.324" y="-2" as="geometry">
+            <mxPoint x="5" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-13" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;labelBackgroundColor=none;" value="Gerencia Criptografia">
+          <mxGeometry relative="1" x="0.0377" y="-14" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="1010" y="-456" as="sourcePoint" />
+            <mxPoint x="798" y="-456" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-14" edge="1" parent="1" source="cloudfront" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.526;entryDx=0;entryDy=0;entryPerimeter=0;" target="s3web">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="-701" />
+              <mxPoint x="560" y="-459" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="C8-LOWfakXRmPAwo7rT7-15" connectable="0" parent="C8-LOWfakXRmPAwo7rT7-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];labelBackgroundColor=none;" value="&lt;span&gt;Salva Arquivo&lt;/span&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.52" y="-2" as="geometry">
+            <mxPoint x="18" y="-13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
