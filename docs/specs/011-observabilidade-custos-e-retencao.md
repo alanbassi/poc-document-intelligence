@@ -1,4 +1,4 @@
-# Spec 010 — Limites da PoC
+# Spec 011 — Limites da PoC
 
 - Registrar somente erros técnicos essenciais da Lambda, sem PDF, CPF ou nome completo nos logs.
 - Limitar PDF a duas páginas; PNG e JPG/JPEG contam como uma única imagem, para controlar o custo do BDA.

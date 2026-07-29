@@ -1,4 +1,4 @@
-# Spec 006 — Ajustes mínimos do resultado
+# Spec 008 — Ajustes mínimos do resultado
 
 - Remover máscara de CPF, RG, CNH e passaporte quando o valor for reconhecido.
 - Converter datas reconhecidas para `YYYY-MM-DD`.

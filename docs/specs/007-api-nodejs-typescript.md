@@ -1,4 +1,4 @@
-# Spec 008 — API Node.js/TypeScript e microarquitetura da Lambda
+# Spec 007 — API Node.js/TypeScript e microarquitetura da Lambda
 
 ## Objetivo
 
@@ -13,6 +13,8 @@ Uma única Lambda recebe as ações da tela, gera a URL temporária de upload, i
 | `GET /v1/documents/{documentId}` | Devolve `UPLOAD_PENDING`, `PROCESSING`, `COMPLETED` com JSON, ou `FAILED` por falha técnica. |
 
 O front guarda somente o `documentId`. A tela consulta a última rota a cada poucos segundos enquanto o estado for `PROCESSING`.
+
+Quando `POC_ACCESS_KEY` estiver configurada, todas as rotas exigem o header `X-POC-Access-Key`. A chave é digitada pelo testador na tela e só é persistida localmente após uma extração bem-sucedida; ela nunca entra no bundle, logs, DynamoDB ou Terraform state. Chave ausente ou inválida recebe `401`.
 
 ## Estrutura interna
 

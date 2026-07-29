@@ -1,4 +1,4 @@
-# Spec 002 — Anexo do arquivo
+# Spec 005 — Anexo do arquivo
 
 ## Fluxo técnico
 
@@ -14,5 +14,6 @@
 - A URL de upload expira em poucos minutos.
 - O S3 usa SSE-KMS em repouso e remove o arquivo e a saída após 7 dias.
 - A PoC não verifica se o documento é autêntico ou válido.
+- A tela só habilita o anexo após o testador declarar que o arquivo pertence ao conjunto autorizado de testes. Essa declaração não substitui a autorização formal externa exigida para documentos reais.
 
 Os formatos estão entre os aceitos pelo [BDA](https://docs.aws.amazon.com/bedrock/latest/userguide/bda-limits.html).

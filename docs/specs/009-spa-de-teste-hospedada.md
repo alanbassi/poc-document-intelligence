@@ -1,0 +1,47 @@
+# Spec 009 — Tela de teste em React
+
+## Objetivo
+
+Oferecer uma tela React simples para anexar um PDF, PNG ou JPG/JPEG e visualizar o JSON extraído, sem Postman ou console AWS.
+
+A SPA é entregue pelo CloudFront a partir do prefixo privado `web/` no S3. O CloudFront serve somente os arquivos estáticos; o navegador continua chamando a API e enviando o arquivo ao S3 pela URL temporária.
+
+## Implementação inicial
+
+- React + TypeScript + Vite.
+- CSS próprio, sem biblioteca de componentes, design system ou gerenciamento global de estado.
+- Um único componente de tela e um pequeno adaptador de serviço para a API.
+- Alternância visual entre tema claro e escuro, salva como preferência local do navegador.
+- Campo de chave de acesso da PoC. Uma chave nova fica em memória e só é salva localmente após uma extração concluída com sucesso; quando a API estiver conectada, ela é enviada no header `X-POC-Access-Key`.
+- Antes de anexar, o testador deve confirmar que o arquivo pertence ao conjunto autorizado de testes, sintético ou formalmente aprovado para a PoC.
+- Enquanto a API não existir, o adaptador devolve um JSON simulado e identificado na tela como modo de demonstração.
+- Quando a API estiver pronta, apenas o adaptador será trocado; a experiência visual não muda.
+
+```text
+src/
+  App.tsx             # tela e estados visuais
+  styles.css          # estilo da tela
+  document-api.ts     # mock agora; chamadas HTTP depois
+  types.ts            # contrato mínimo do JSON
+```
+
+## Experiência
+
+```text
+1. Anexar arquivo
+2. Processando...
+3. JSON extraído
+```
+
+- Aceitar RG, CIN, CPF, CNH e passaporte em PDF de até duas páginas, PNG ou JPG/JPEG.
+- Enquanto o BDA processa, mostrar apenas uma mensagem de andamento.
+- Ao terminar, mostrar um painel de JSON com botão para copiar.
+- Em falha técnica, mostrar mensagem simples e permitir novo anexo.
+
+## Fora do escopo
+
+Prévia de PDF, cartões de campos, score de confiança, evidências, validações exibidas, revisão manual, decisões de negócio e histórico.
+
+O navegador pode salvar a preferência de tema, a confirmação da declaração de uso autorizado e a última API key que obteve uma extração bem-sucedida. Não pode salvar PDF, JSON ou dados extraídos.
+
+A confirmação mostrada na tela é uma declaração do testador e não substitui a avaliação formal de jurídico, privacidade e segurança antes do uso de documentos reais, nem o registro dessa autorização no backend quando a API estiver conectada.

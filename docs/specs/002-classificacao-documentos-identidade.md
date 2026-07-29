@@ -1,4 +1,4 @@
-# Spec 003 — Tipos de documento
+# Spec 002 — Tipos de documento
 
 O BDA identifica, quando possível, `RG`, `CIN`, `CPF`, `CNH` ou `PASSPORT`.
 

@@ -1,4 +1,4 @@
-# Spec 011 — Teste da leitura
+# Spec 010 — Teste da leitura
 
 O teste pode usar documentos sintéticos ou documentos reais formalmente autorizados.
 

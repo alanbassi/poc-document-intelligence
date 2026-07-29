@@ -1,2 +1,14 @@
 # Backups automáticos criados pelo Draw.io
 docs/.$*.drawio.bkp
+
+# Artefatos e configurações locais do Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/*.tfvars
+!infra/terraform/*.tfvars.example
+infra/terraform/crash.log
+
+# Dependências e build do front
+frontend/node_modules/
+frontend/dist/

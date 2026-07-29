@@ -14,6 +14,6 @@ Não valida autenticidade, não aprova documentos, não faz revisão manual e n�
 - [Roteiro de execução](roteiro-execucao-poc.md)
 - [Orçamento](orcamento-infraestrutura-aws.md)
 - [Fluxo simples](fluxo-poc-do-acesso-ao-resultado.drawio)
-- [Specs](specs/)
+- [Ordem das specs](specs/README.md)
 
 O diagrama [de componentes e comunicação](arquitetura-aws-componentes-e-comunicacao.drawio) é uma referência anterior e foi preservado sem alterações.

@@ -1,4 +1,4 @@
-# Spec 005 — Processamento e espera
+# Spec 006 — Processamento e espera
 
 O BDA é assíncrono. Depois do upload, a API inicia o job e a tela consulta o resultado a cada poucos segundos.
 
