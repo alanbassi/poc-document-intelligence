@@ -1,0 +1,51 @@
+{
+  "class": "BrazilianIdentityDocumentImage",
+  "description": "Extract visible data from images of Brazilian RG, CIN, CPF and CNH documents, and passports. Do not infer, complete or invent values. A document that merely contains a CPF is not necessarily an identity document.",
+  "properties": {
+    "documentType": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "Classify the apparent document only as RG, CIN, CPF, CNH, PASSPORT or UNKNOWN. Do not certify authenticity or validity. Use UNKNOWN if the type is not clear."
+    },
+    "fullName": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "Extract the holder's full name only when it is visibly printed in the image."
+    },
+    "cpf": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "Extract the CPF only when visibly printed. Do not derive it from other information."
+    },
+    "rg": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "Extract the Brazilian RG number only when visibly printed."
+    },
+    "cnh": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "Extract the CNH registration number only when visibly printed."
+    },
+    "passportNumber": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "Extract the passport number only when visibly printed."
+    },
+    "birthDate": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "Extract the holder's date of birth only when visibly printed."
+    },
+    "issuingAuthority": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "Extract the issuing authority, such as SSP or DETRAN, only when visibly printed."
+    },
+    "state": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "Extract the Brazilian state abbreviation associated with the issuing authority only when visibly printed."
+    }
+  }
+}

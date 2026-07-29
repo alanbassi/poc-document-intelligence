@@ -24,8 +24,8 @@ infra/
 
 - Cada arquivo pode referenciar recursos dos demais; a separação é só para leitura, pois tudo é um único state.
 - O state inicial fica local e nunca entra no Git. Antes de trabalho compartilhado ou produção, será migrado para backend remoto protegido.
-- `terraform.tfvars` também não entra no Git. Ele contém somente configurações por ambiente, nunca a chave de acesso da PoC.
-- A Lambda recebe apenas ARNs, nomes de recursos e limites como variáveis de ambiente. Segredos são configurados fora do Terraform.
+- `terraform.tfvars` também não entra no Git. Nesta PoC ele pode conter a chave compartilhada simples da API; como consequência, ela fica no state local e não é uma solução de produção.
+- A Lambda recebe ARNs, nomes de recursos, limites e, opcionalmente, a chave compartilhada da PoC como variáveis de ambiente.
 - Não usar `count`/`for_each` genéricos, módulos reutilizáveis, múltiplos providers ou recursos condicionais nesta etapa.
 
 Terraform cria somente:
@@ -43,12 +43,12 @@ Não criar Step Functions, SQS, SNS, EventBridge, WAF ou NAT Gateway.
 
 ## BDA fora do state
 
-O projeto e o Blueprint BDA serão mantidos como JSON versionado e aplicados por um script de deploy idempotente. Isso evita adicionar outro provider Terraform e evita que ajustes experimentais de extração alterem o state da infraestrutura.
+O projeto e os Blueprints BDA serão mantidos como JSON versionado e aplicados por um script de deploy idempotente. Isso evita adicionar outro provider Terraform e evita que ajustes experimentais de extração alterem o state da infraestrutura. Há dois Blueprints físicos com o mesmo contrato: um `DOCUMENT` para PDF e um `IMAGE` para PNG/JPG/JPEG, pois o BDA separa essas modalidades.
 
 O script devolve os ARNs necessários, que são informados ao Terraform como variáveis para a Lambda. A ordem de deploy é:
 
 ```text
-1. Aplicar projeto/Blueprint BDA pelo script
+1. Aplicar projeto/Blueprints BDA pelo script
 2. Informar os ARNs no terraform.tfvars local
 3. terraform init → plan → apply
 ```

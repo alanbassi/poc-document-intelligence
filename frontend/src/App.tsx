@@ -1,5 +1,5 @@
 import { ChangeEvent, DragEvent, useEffect, useRef, useState } from 'react';
-import { extractDocument } from './document-api';
+import { extractDocument, isDemonstrationMode } from './document-api';
 import type { ExtractedDocument } from './types';
 
 type ScreenState = 'empty' | 'ready' | 'processing' | 'completed';
@@ -162,7 +162,7 @@ export default function App() {
             <span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span>
             {theme === 'light' ? 'Tema escuro' : 'Tema claro'}
           </button>
-          <span className="environment-badge"><span /> Demonstração</span>
+          <span className="environment-badge"><span /> {isDemonstrationMode ? 'Demonstração' : 'API conectada'}</span>
         </div>
       </header>
 
@@ -186,7 +186,7 @@ export default function App() {
                 <div>
                   <p className="eyebrow">Acesso à API</p>
                   <strong>Chave de acesso</strong>
-                  <small>Usada somente para chamar a API da PoC. Não é salva no navegador.</small>
+                  <small>Usada somente para chamar a API da PoC. Depois de uma extração bem-sucedida, fica salva neste navegador.</small>
                 </div>
                 <div className="key-input-wrap">
                   <input
@@ -288,7 +288,7 @@ export default function App() {
         </div>
 
         {error && <p className="error-message" role="alert">{error}</p>}
-        <p className="demo-caption">Ambiente de demonstração · a conexão com a API será feita na próxima etapa.</p>
+        <p className="demo-caption">{isDemonstrationMode ? 'Modo de demonstração · nenhum arquivo é enviado para a AWS.' : 'A API processa o arquivo e devolve somente o JSON extraído.'}</p>
       </section>
     </main>
   );

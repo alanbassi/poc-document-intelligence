@@ -16,6 +16,7 @@ As specs estão numeradas pela sequência de dependência. A próxima só começ
 | 010 | Teste da leitura | Valida a qualidade da extração com arquivos controlados. |
 | 011 | Limites e retenção | Configura custo, logs mínimos e exclusão em 7 dias. |
 | 012 | Fora da PoC atual | Reserva rastreabilidade e confiança detalhadas para depois. |
+| 013 | E2E e massa sintética | Valida a tela sem custo e prepara smoke test controlado com AWS/BDA. |
 
 ## Sequência prática: front primeiro
 

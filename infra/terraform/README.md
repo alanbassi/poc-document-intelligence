@@ -1,10 +1,39 @@
 # Terraform da PoC
 
-Esta pasta conterá um único stack Terraform para a infraestrutura da PoC. A estrutura completa e as regras de simplificação estão na [Spec 004](../../docs/specs/004-infraestrutura-aws-e-iam.md).
+Um único stack, na região `us-east-1`, cria somente S3, KMS, CloudFront, API Gateway HTTP API, Lambda, DynamoDB e permissões IAM mínimas.
 
-Princípios:
+## Pré-requisitos
 
-- Um state e uma região (`us-east-1`).
-- Um arquivo por componente AWS, sem módulos internos.
-- State, arquivos `.tfvars` reais e artefatos de build não entram no Git.
-- BDA Project e Blueprint são aplicados por script separado; Terraform recebe seus ARNs.
+- Terraform 1.8 ou superior;
+- credenciais AWS configuradas para a conta da PoC;
+- Node.js 22 ou superior;
+- BDA Project e Blueprints aplicados pelo script em `backend`.
+
+## Deploy
+
+```powershell
+# 1. Gerar os artefatos que serão publicados
+Set-Location ..\..\backend
+npm install
+npm run build
+npm run deploy:bda
+
+# 2. Copiar os ARNs impressos pelo script para o arquivo local
+Set-Location ..\infra\terraform
+Copy-Item terraform.tfvars.example terraform.tfvars
+
+# 3. Preencher name_suffix, os ARNs BDA e uma chave da PoC
+terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan
+terraform apply
+```
+
+Depois do `apply`, copie o valor de `api_url` para `frontend/.env.local` como `VITE_API_URL=...`, execute `npm run build` no diretório `frontend` e rode novamente `terraform apply` para publicar a SPA no prefixo privado `web/`.
+
+## Observações
+
+- `terraform.tfvars`, state e artefatos de build não entram no Git.
+- A chave compartilhada da PoC fica como variável sensível do Terraform e variável de ambiente da Lambda; ela não é criada nem exibida no front.
+- A exclusão do bucket não é forçada pelo Terraform. Remova os arquivos temporários de forma consciente antes de executar `terraform destroy`.

@@ -14,8 +14,8 @@ A SPA é entregue pelo CloudFront a partir do prefixo privado `web/` no S3. O Cl
 - Alternância visual entre tema claro e escuro, salva como preferência local do navegador.
 - Campo de chave de acesso da PoC. Uma chave nova fica em memória e só é salva localmente após uma extração concluída com sucesso; quando a API estiver conectada, ela é enviada no header `X-POC-Access-Key`.
 - Antes de anexar, o testador deve confirmar que o arquivo pertence ao conjunto autorizado de testes, sintético ou formalmente aprovado para a PoC.
-- Enquanto a API não existir, o adaptador devolve um JSON simulado e identificado na tela como modo de demonstração.
-- Quando a API estiver pronta, apenas o adaptador será trocado; a experiência visual não muda.
+- O adaptador chama a API quando `VITE_API_URL` estiver configurada: cria o upload, envia o arquivo à URL pré-assinada, confirma o envio e consulta o status até receber o JSON.
+- Sem `VITE_API_URL`, a tela mantém o modo de demonstração identificado, sem enviar arquivos à AWS.
 
 ```text
 src/

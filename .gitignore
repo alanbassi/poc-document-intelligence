@@ -3,6 +3,7 @@ docs/.$*.drawio.bkp
 
 # Artefatos e configurações locais do Terraform
 infra/terraform/.terraform/
+infra/terraform/.build/
 infra/terraform/*.tfstate
 infra/terraform/*.tfstate.*
 infra/terraform/*.tfvars
@@ -12,3 +13,13 @@ infra/terraform/crash.log
 # Dependências e build do front
 frontend/node_modules/
 frontend/dist/
+frontend/.env.local
+frontend/test-results/
+frontend/playwright-report/
+
+# Dependências e build da API
+backend/node_modules/
+backend/dist/
+
+# Massa sintética reproduzível; gerada localmente antes dos testes
+test-data/generated/

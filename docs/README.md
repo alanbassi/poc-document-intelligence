@@ -13,6 +13,9 @@ Não valida autenticidade, não aprova documentos, não faz revisão manual e n�
 - [Charter da PoC](charter-poc-validacao-documental.md)
 - [Roteiro de execução](roteiro-execucao-poc.md)
 - [Orçamento](orcamento-infraestrutura-aws.md)
+- [Blueprint BDA de documentos de identidade](blueprint-bda-documentos-identidade.md)
+- [Roteiro de teste da extração](roteiro-teste-extracao.md)
+- [Spec de testes E2E e massa sintética](specs/013-testes-e2e-e-massa-sintetica.md)
 - [Fluxo simples](fluxo-poc-do-acesso-ao-resultado.drawio)
 - [Ordem das specs](specs/README.md)
 
