@@ -27,7 +27,10 @@ export const handler: APIGatewayProxyHandlerV2 = async (event) => {
     return json(404, { message: 'Route not found.' });
   } catch (error) {
     if (error instanceof HttpError) return json(error.statusCode, { message: error.message });
-    console.error('Unexpected processing error', { name: error instanceof Error ? error.name : 'UnknownError' });
+    console.error('Unexpected processing error', {
+      name: error instanceof Error ? error.name : 'UnknownError',
+      message: error instanceof Error ? error.message : undefined,
+    });
     return json(500, { message: 'An unexpected processing error occurred.' });
   }
 };

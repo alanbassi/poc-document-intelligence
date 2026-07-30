@@ -89,7 +89,7 @@ resource "aws_s3_object" "frontend" {
   bucket        = aws_s3_bucket.data.id
   key           = "web/${each.value}"
   source        = "${path.module}/../../frontend/dist/${each.value}"
-  etag          = filemd5("${path.module}/../../frontend/dist/${each.value}")
+  source_hash   = filemd5("${path.module}/../../frontend/dist/${each.value}")
   content_type  = lookup(local.content_types, split(".", each.value)[length(split(".", each.value)) - 1], "application/octet-stream")
   cache_control = each.value == "index.html" ? "no-cache" : "public, max-age=31536000, immutable"
 }

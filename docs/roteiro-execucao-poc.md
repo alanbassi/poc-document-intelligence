@@ -20,7 +20,7 @@ SPA simples (CloudFront) → API Gateway + Lambda → S3 + KMS + DynamoDB → Be
 ## Entregas
 
 1. Criar bucket S3, API Gateway, Lambda e permissões mínimas com Terraform.
-2. Criar um Blueprint BDA único para documentos de identidade.
+2. Criar um projeto BDA com uma configuração lógica de documentos de identidade, aplicada em dois Blueprints físicos: PDF e imagem.
 3. Criar a tela com três estados: **anexar**, **processando** e **JSON extraído**.
 4. Testar PDFs de uma e duas páginas e imagens PNG/JPG/JPEG com documentos sintéticos ou formalmente autorizados.
 

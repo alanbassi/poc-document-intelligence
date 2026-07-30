@@ -9,8 +9,6 @@ variable "name_suffix" {
 }
 
 variable "bda_project_arn" { type = string }
-variable "bda_document_blueprint_arn" { type = string }
-variable "bda_image_blueprint_arn" { type = string }
 variable "bda_profile_arn" { type = string }
 
 variable "poc_access_key" {

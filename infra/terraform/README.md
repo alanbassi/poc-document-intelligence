@@ -7,33 +7,31 @@ Um único stack, na região `us-east-1`, cria somente S3, KMS, CloudFront, API G
 - Terraform 1.8 ou superior;
 - credenciais AWS configuradas para a conta da PoC;
 - Node.js 22 ou superior;
-- BDA Project e Blueprints aplicados pelo script em `backend`.
+- Python 3.11 ou superior para os scripts locais.
 
 ## Deploy
 
 ```powershell
-# 1. Gerar os artefatos que serão publicados
-Set-Location ..\..\backend
-npm install
-npm run build
-npm run deploy:bda
+# Na raiz do repositório: prepara a dependência Python uma única vez.
+py -m venv infra/scripts/.venv
+infra/scripts/.venv/Scripts/python.exe -m pip install -r infra/scripts/requirements.txt
 
-# 2. Copiar os ARNs impressos pelo script para o arquivo local
-Set-Location ..\infra\terraform
-Copy-Item terraform.tfvars.example terraform.tfvars
+# Criação explícita do BDA — necessária apenas no primeiro deploy ou ao alterar Blueprints.
+infra/scripts/.venv/Scripts/python.exe infra/scripts/provision_bda_resources.py --profile devplace --region us-east-1
 
-# 3. Preencher name_suffix, os ARNs BDA e uma chave da PoC
-terraform init
-terraform fmt -recursive
-terraform validate
-terraform plan
-terraform apply
+# Consulta recursos BDA existentes e mostra o plano Terraform, sem criar ou alterar recursos AWS.
+infra/scripts/.venv/Scripts/python.exe infra/scripts/deploy_poc_infrastructure.py --profile devplace --region us-east-1
+
+# Cria ou atualiza Lambda, API, S3, CloudFront, KMS e DynamoDB.
+infra/scripts/.venv/Scripts/python.exe infra/scripts/deploy_poc_infrastructure.py --profile devplace --region us-east-1 --apply
 ```
 
-Depois do `apply`, copie o valor de `api_url` para `frontend/.env.local` como `VITE_API_URL=...`, execute `npm run build` no diretório `frontend` e rode novamente `terraform apply` para publicar a SPA no prefixo privado `web/`.
+O BDA é sempre provisionado explicitamente pelo script próprio. O deploy exige que ele já exista e nunca o cria ou atualiza. Sem `--apply`, o script não cria nem altera recursos AWS; com `--apply`, ele prepara backend e front, executa o plano e faz a publicação Terraform em duas etapas para incluir a URL da API no front. Ele cria ou reutiliza a API key local da PoC sem exibi-la no terminal.
+
+Cada etapa de `--apply` usa um arquivo de plano Terraform salvo: a primeira cria a infraestrutura e a segunda publica os arquivos do front já configurados com a URL da API. Os dois arquivos são locais e ignorados pelo Git.
 
 ## Observações
 
-- `terraform.tfvars`, state e artefatos de build não entram no Git.
-- A chave compartilhada da PoC fica como variável sensível do Terraform e variável de ambiente da Lambda; ela não é criada nem exibida no front.
+- `terraform.tfvars`, `poc.auto.tfvars.json`, state e artefatos de build não entram no Git.
+- A chave compartilhada da PoC é gerada localmente e fica em `poc.auto.tfvars.json`, como variável sensível do Terraform e variável de ambiente da Lambda. Ela não é exibida pelo script.
 - A exclusão do bucket não é forçada pelo Terraform. Remova os arquivos temporários de forma consciente antes de executar `terraform destroy`.

@@ -6,6 +6,12 @@ A PoC usa **um único stack Terraform**. Não haverá módulos internos, workspa
 
 ```text
 infra/
+  bda/
+    identity-document-document-blueprint.schema.json  # schema para PDF
+    identity-document-image-blueprint.schema.json     # schema para PNG/JPG/JPEG
+    README.md                                         # explicação dos Blueprints
+  scripts/
+    provision_bda_resources.py  # cria/atualiza os recursos BDA a partir de infra/bda
   terraform/
     versions.tf       # versões do Terraform e provider AWS
     providers.tf      # região us-east-1 e tags padrão
@@ -36,7 +42,7 @@ Terraform cria somente:
 - uma Lambda Node.js/TypeScript;
 - uma chave KMS gerenciada pela empresa para o bucket de dados;
 - uma tabela DynamoDB Standard em modo on-demand, com TTL de 7 dias;
-- papéis IAM mínimos para Lambda e BDA acessarem S3 e KMS;
+- permissões IAM mínimas na Lambda para S3, KMS, DynamoDB e BDA;
 - lifecycle de 7 dias para arquivos temporários.
 
 Não criar Step Functions, SQS, SNS, EventBridge, WAF ou NAT Gateway.
@@ -45,10 +51,14 @@ Não criar Step Functions, SQS, SNS, EventBridge, WAF ou NAT Gateway.
 
 O projeto e os Blueprints BDA serão mantidos como JSON versionado e aplicados por um script de deploy idempotente. Isso evita adicionar outro provider Terraform e evita que ajustes experimentais de extração alterem o state da infraestrutura. Há dois Blueprints físicos com o mesmo contrato: um `DOCUMENT` para PDF e um `IMAGE` para PNG/JPG/JPEG, pois o BDA separa essas modalidades.
 
-O script devolve os ARNs necessários, que são informados ao Terraform como variáveis para a Lambda. A ordem de deploy é:
+O script consulta o projeto BDA já criado e informa seu ARN ao Terraform como variável para a Lambda. A ordem de deploy é:
 
 ```text
 1. Aplicar projeto/Blueprints BDA pelo script
-2. Informar os ARNs no terraform.tfvars local
+2. Gerar o `terraform.tfvars` local com o ARN do projeto
 3. terraform init → plan → apply
 ```
+
+## Permissão KMS para BDA
+
+A Lambda recebe apenas `kms:GenerateDataKey`, `kms:Decrypt`, `kms:DescribeKey` e `kms:CreateGrant` para a chave da PoC quando a chamada passa pelo Bedrock da mesma conta e região. O `CreateGrant` é necessário para o BDA processar arquivos criptografados com chave gerenciada pelo cliente.

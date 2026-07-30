@@ -8,7 +8,12 @@ infra/terraform/*.tfstate
 infra/terraform/*.tfstate.*
 infra/terraform/*.tfvars
 !infra/terraform/*.tfvars.example
+infra/terraform/*.auto.tfvars.json
+infra/terraform/*.tfplan
+infra/terraform/bda-output.json
 infra/terraform/crash.log
+infra/scripts/.venv/
+infra/scripts/__pycache__/
 
 # Dependências e build do front
 frontend/node_modules/

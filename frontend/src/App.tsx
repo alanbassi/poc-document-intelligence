@@ -281,7 +281,7 @@ export default function App() {
               <pre>{JSON.stringify(result, null, 2)}</pre>
               <div className="result-footer">
                 <span><DocumentIcon /> {file?.name}</span>
-                <button type="button" className="text-button" onClick={reset}>Anexar outro arquivo</button>
+                <button type="button" className="text-button" onClick={reset}>VOLTAR</button>
               </div>
             </section>
           )}

@@ -6,9 +6,11 @@ O Blueprint é a configuração usada pelo Amazon Bedrock Data Automation (BDA) 
 
 Ele pertence ao projeto BDA da PoC e atende RG, CIN, CPF, CNH e passaporte em PDF, PNG ou JPG/JPEG. A AWS separa Blueprint de `DOCUMENT` e de `IMAGE`; por isso, o repositório mantém dois Blueprints físicos com este mesmo contrato: um para PDF e outro para PNG/JPG/JPEG. Para a PoC, eles representam uma única configuração lógica de extração.
 
+Os schemas técnicos versionados ficam em [`infra/bda`](../infra/bda/README.md) e são aplicados pelo script de infraestrutura.
+
 ```text
 Arquivo no S3
-  → Projeto BDA usa o Blueprint
+  → Projeto BDA seleciona o Blueprint compatível
   → BDA extrai os campos definidos
   → Saída estruturada no S3
   → Lambda normaliza e devolve o JSON público

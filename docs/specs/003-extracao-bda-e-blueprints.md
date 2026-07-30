@@ -12,9 +12,11 @@ Usar um único projeto BDA com um Blueprint enxuto de documentos de identidade p
 
 ## Configuração do Blueprint
 
+Os schemas versionados dos Blueprints ficam em `infra/bda/`, junto dos demais artefatos operacionais de infraestrutura. O script `infra/scripts/provision_bda_resources.py` os lê diretamente dessa pasta; mover os arquivos não altera o projeto ou os Blueprints já criados na AWS.
+
 O Blueprint não é somente o JSON de resposta. Ele é a configuração que orienta o BDA sobre **o que extrair**, **como interpretar cada valor** e **como estruturar a saída**.
 
-Será criado um único projeto BDA da PoC e uma única configuração lógica de campos. Como o BDA diferencia a modalidade `DOCUMENT` da modalidade `IMAGE`, essa configuração é aplicada em dois Blueprints físicos equivalentes: `poc-identity-document` para PDF e `poc-identity-image` para PNG/JPG/JPEG. A Lambda escolhe o Blueprint pelo tipo do arquivo.
+Será criado um único projeto BDA da PoC e uma única configuração lógica de campos. Como o BDA diferencia a modalidade `DOCUMENT` da modalidade `IMAGE`, essa configuração é aplicada em dois Blueprints físicos equivalentes: `poc-identity-document` para PDF e `poc-identity-image` para PNG/JPG/JPEG. Os dois ficam associados ao projeto; ao receber o arquivo, o BDA escolhe o Blueprint compatível com sua modalidade.
 
 ### Campos configurados
 
@@ -39,3 +41,7 @@ Será criado um único projeto BDA da PoC e uma única configuração lógica de
 - A presença de CPF, nome ou outro dado isolado não transforma um arquivo em documento de identidade válido.
 
 O detalhamento funcional e o contrato lógico do Blueprint estão em [Blueprint BDA de documentos de identidade](../blueprint-bda-documentos-identidade.md).
+
+## Saída técnica do BDA
+
+A consulta de status aponta primeiro para `job_metadata.json`. A Lambda lê o `custom_output_path` desse metadado e somente então mapeia o `inference_result` para o JSON público. A saída padrão e os metadados brutos permanecem no S3 para rastreabilidade.

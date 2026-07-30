@@ -89,11 +89,14 @@ DATA_BUCKET
 DOCUMENTS_TABLE
 KMS_KEY_ARN
 BDA_PROJECT_ARN
-BDA_DOCUMENT_BLUEPRINT_ARN
-BDA_IMAGE_BLUEPRINT_ARN
 BDA_PROFILE_ARN
 RESULT_TTL_DAYS=7
 MAX_FILE_SIZE_BYTES
 ```
 
 `POC_ACCESS_KEY` permanece opcional: só é configurada se a tela ficar exposta à internet durante os testes.
+
+## Observações da implementação
+
+- A API segue o `custom_output_path` presente no `job_metadata.json` retornado pelo BDA; não interpreta esse metadado como resultado de extração.
+- A `POC_ACCESS_KEY` não entra no bundle, logs ou DynamoDB. Ela fica no arquivo local ignorado e, por ser variável de ambiente da Lambda, também no state Terraform local. Isso é aceitável somente para esta PoC; produção deve usar um mecanismo de segredos.

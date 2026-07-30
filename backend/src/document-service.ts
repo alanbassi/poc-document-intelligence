@@ -77,10 +77,6 @@ function inputUri(sourceKey: string) {
   return `s3://${config.dataBucket}/${sourceKey}`;
 }
 
-function blueprintFor(contentType: string) {
-  return contentType === 'application/pdf' ? config.bdaDocumentBlueprintArn : config.bdaImageBlueprintArn;
-}
-
 function bdaStatusToRecordStatus(status: string | undefined) {
   if (status === 'Success') return 'COMPLETED' as const;
   if (status === 'InProgress' || status === 'Created') return 'PROCESSING' as const;
@@ -143,7 +139,6 @@ export async function completeUpload(documentId: string) {
       clientToken: documentId.replaceAll('-', ''),
       dataAutomationConfiguration: { dataAutomationProjectArn: config.bdaProjectArn, stage: 'LIVE' },
       dataAutomationProfileArn: config.bdaProfileArn,
-      blueprints: [{ blueprintArn: blueprintFor(record.contentType), stage: 'LIVE' }],
       inputConfiguration: { s3Uri: inputUri(record.sourceKey) },
       outputConfiguration: { s3Uri: outputPrefix(documentId) },
       encryptionConfiguration: { kmsKeyId: config.kmsKeyArn },
@@ -181,7 +176,16 @@ async function readBdaOutput(s3Uri: string) {
       .find((item): item is string => Boolean(item?.endsWith('.json')));
   if (!key) throw new Error('BDA completed without a JSON output file.');
   const object = await s3.send(new GetObjectCommand({ Bucket: config.dataBucket, Key: key }));
-  return JSON.parse(new TextDecoder().decode(await streamToBytes(object.Body))) as unknown;
+  const output = JSON.parse(new TextDecoder().decode(await streamToBytes(object.Body))) as unknown;
+  const metadata = output && typeof output === 'object' ? output as Record<string, unknown> : undefined;
+  const assets = Array.isArray(metadata?.output_metadata) ? metadata.output_metadata : [];
+  const firstAsset = assets[0] && typeof assets[0] === 'object' ? assets[0] as Record<string, unknown> : undefined;
+  const segments = Array.isArray(firstAsset?.segment_metadata) ? firstAsset.segment_metadata : [];
+  const firstSegment = segments[0] && typeof segments[0] === 'object' ? segments[0] as Record<string, unknown> : undefined;
+  const customOutputPath = firstSegment?.custom_output_path;
+
+  if (typeof customOutputPath === 'string') return readBdaOutput(customOutputPath);
+  return output;
 }
 
 export async function getDocument(documentId: string) {

@@ -1,0 +1,3 @@
+# Dependência usada exclusivamente para criar/atualizar Blueprints e projeto BDA.
+# Credenciais continuam vindo do perfil local do AWS CLI, nunca deste arquivo.
+boto3==1.43.59

@@ -39,6 +39,31 @@ data "aws_iam_policy_document" "lambda" {
     resources = [aws_kms_key.data.arn]
   }
 
+  # BDA creates a short-lived KMS grant while it processes a document.  This
+  # is deliberately constrained to Bedrock in this account and region.
+  statement {
+    effect = "Allow"
+    actions = [
+      "kms:GenerateDataKey",
+      "kms:Decrypt",
+      "kms:DescribeKey",
+      "kms:CreateGrant",
+    ]
+    resources = [aws_kms_key.data.arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["bedrock.${var.aws_region}.amazonaws.com"]
+    }
+  }
+
   statement {
     effect    = "Allow"
     actions   = ["bedrock:InvokeDataAutomationAsync", "bedrock:GetDataAutomationStatus"]

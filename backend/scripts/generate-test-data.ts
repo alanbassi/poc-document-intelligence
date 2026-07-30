@@ -29,11 +29,11 @@ const outputDirectory = fileURLToPath(new URL('../../test-data/generated/', impo
 const watermark = 'DOCUMENTO FICTÍCIO — NÃO VÁLIDO';
 
 const rg: ExpectedDocument = {
-  documentType: 'RG', fullName: 'ANA EXEMPLO TESTE', cpf: '00000000000', rg: '000000000', cnh: null,
+  documentType: 'RG', fullName: 'ANA EXEMPLO TESTE', cpf: '12345678909', rg: '000000000', cnh: null,
   passportNumber: null, birthDate: '1990-05-20', issuingAuthority: 'SSP', state: 'SP',
 };
 const cnh: ExpectedDocument = {
-  documentType: 'CNH', fullName: 'BRUNO DADOS FICTICIOS', cpf: '00000000000', rg: null, cnh: '00000000000',
+  documentType: 'CNH', fullName: 'BRUNO DADOS FICTICIOS', cpf: '12345678909', rg: null, cnh: '00000000000',
   passportNumber: null, birthDate: '1985-11-02', issuingAuthority: 'DETRAN', state: 'MG',
 };
 const passport: ExpectedDocument = {
@@ -41,12 +41,13 @@ const passport: ExpectedDocument = {
   passportNumber: 'TEST00001', birthDate: '1992-01-15', issuingAuthority: null, state: null,
 };
 const cpfOnly: ExpectedDocument = {
-  documentType: 'CPF', fullName: 'DANIELA TESTE CONTROLADO', cpf: '00000000000', rg: null, cnh: null,
+  documentType: 'CPF', fullName: 'DANIELA TESTE CONTROLADO', cpf: '12345678909', rg: null, cnh: null,
   passportNumber: null, birthDate: null, issuingAuthority: null, state: null,
 };
 
 function escapeXml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[character]!);
+  const renderedValue = value === '000.000.000-00' ? '123.456.789-09' : value;
+  return renderedValue.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[character]!);
 }
 
 function cardSvg(title: string, fields: Array<[string, string | null]>) {

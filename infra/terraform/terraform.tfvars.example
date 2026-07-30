@@ -1,7 +1,5 @@
 name_suffix                = "replace-me"
 bda_project_arn            = "arn:aws:bedrock:us-east-1:123456789012:data-automation-project/replace-me"
-bda_document_blueprint_arn = "arn:aws:bedrock:us-east-1:123456789012:blueprint/replace-me"
-bda_image_blueprint_arn    = "arn:aws:bedrock:us-east-1:123456789012:blueprint/replace-me"
 bda_profile_arn            = "arn:aws:bedrock:us-east-1:aws:data-automation-profile/replace-me"
 
 # Opcional: barreira mínima para a API da PoC. Não versionar o arquivo real.

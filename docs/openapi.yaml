@@ -1,0 +1,192 @@
+openapi: 3.1.0
+info:
+  title: PoC Document Intelligence API
+  version: 1.0.0
+  description: |
+    API da PoC para enviar documentos brasileiros de identidade e consultar o JSON extraído.
+    Aceita PDF (até duas páginas), PNG e JPG/JPEG. A API não confirma a autenticidade do documento.
+servers:
+  - url: https://m49dbbwnvb.execute-api.us-east-1.amazonaws.com
+    description: Ambiente de demonstração AWS
+security:
+  - PocAccessKey: []
+paths:
+  /v1/documents:
+    post:
+      summary: Cria um processamento e devolve a URL de upload
+      operationId: createDocumentUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDocumentRequest'
+      responses:
+        '201':
+          description: URL pré-assinada criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateDocumentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+  /v1/documents/{documentId}/complete:
+    post:
+      summary: Confirma o upload e inicia a extração assíncrona
+      operationId: completeDocumentUpload
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: Processamento iniciado ou estado atual do documento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentStatusResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/documents/{documentId}:
+    get:
+      summary: Consulta o status e o JSON extraído
+      operationId: getDocument
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: Estado atual; o resultado é incluído quando o status é COMPLETED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentStatusResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    PocAccessKey:
+      type: apiKey
+      in: header
+      name: x-poc-access-key
+      description: Chave compartilhada exclusiva para demonstração da PoC.
+  parameters:
+    DocumentId:
+      name: documentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    BadRequest:
+      description: Requisição inválida ou arquivo fora dos limites.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: API key ausente ou inválida.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    UnsupportedMediaType:
+      description: Tipo de arquivo não suportado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Documento não encontrado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    CreateDocumentRequest:
+      type: object
+      required: [fileName, contentType, fileSize]
+      properties:
+        fileName:
+          type: string
+          example: documento-ficticio.pdf
+        contentType:
+          type: string
+          enum: [application/pdf, image/png, image/jpeg]
+        fileSize:
+          type: integer
+          minimum: 1
+          description: Tamanho do arquivo em bytes.
+          example: 238400
+    CreateDocumentResponse:
+      type: object
+      required: [documentId, uploadUrl, uploadHeaders, expiresInSeconds]
+      properties:
+        documentId:
+          type: string
+          format: uuid
+        uploadUrl:
+          type: string
+          format: uri
+        uploadHeaders:
+          type: object
+          additionalProperties:
+            type: string
+          description: Cabeçalhos obrigatórios no PUT para a URL pré-assinada.
+        expiresInSeconds:
+          type: integer
+          example: 300
+    DocumentStatusResponse:
+      type: object
+      required: [documentId, status]
+      properties:
+        documentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [UPLOAD_PENDING, PROCESSING, COMPLETED, FAILED]
+        result:
+          $ref: '#/components/schemas/ExtractedDocument'
+        error:
+          type: string
+          description: Mensagem genérica apresentada quando o processamento falha.
+    ExtractedDocument:
+      type: object
+      required: [documentType, fullName, cpf, rg, cnh, passportNumber, birthDate, issuingAuthority, state]
+      properties:
+        documentType:
+          type: string
+          enum: [RG, CIN, CPF, CNH, PASSPORT, UNKNOWN]
+        fullName:
+          type: [string, 'null']
+        cpf:
+          type: [string, 'null']
+          description: CPF normalizado, sem máscara e validado pelos dígitos verificadores.
+        rg:
+          type: [string, 'null']
+        cnh:
+          type: [string, 'null']
+        passportNumber:
+          type: [string, 'null']
+        birthDate:
+          type: [string, 'null']
+          format: date
+        issuingAuthority:
+          type: [string, 'null']
+        state:
+          type: [string, 'null']
+    ErrorResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string

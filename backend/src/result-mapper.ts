@@ -19,6 +19,21 @@ function digits(value: unknown): string | null {
   return normalized || null;
 }
 
+function cpf(value: unknown): string | null {
+  const source = text(value);
+  if (!source) return null;
+  const normalized = source.replace(/\D/g, '');
+  if (!/^\d{11}$/.test(normalized) || /^(\d)\1{10}$/.test(normalized)) return null;
+
+  const digitAt = (length: number) => {
+    const sum = [...normalized.slice(0, length)].reduce((total, digit, index) => total + Number(digit) * (length + 1 - index), 0);
+    const remainder = (sum * 10) % 11;
+    return remainder === 10 ? 0 : remainder;
+  };
+
+  return digitAt(9) === Number(normalized[9]) && digitAt(10) === Number(normalized[10]) ? normalized : null;
+}
+
 function date(value: unknown): string | null {
   const source = text(value);
   if (!source) return null;
@@ -37,6 +52,9 @@ function documentType(value: unknown): ExtractedDocument['documentType'] {
 
 function customOutput(root: unknown): UnknownRecord {
   const rootRecord = record(root);
+  const directInference = record(rootRecord?.inference_result);
+  if (directInference) return directInference;
+
   const segments = Array.isArray(rootRecord?.outputSegments) ? rootRecord.outputSegments : [];
   const first = record(segments[0]);
   return record(first?.customOutput)?.inference_result && record(record(first?.customOutput)?.inference_result)
@@ -49,7 +67,7 @@ export function mapBdaResult(raw: unknown): ExtractedDocument {
   return {
     documentType: documentType(values.documentType),
     fullName: text(values.fullName),
-    cpf: digits(values.cpf),
+    cpf: cpf(values.cpf),
     rg: digits(values.rg),
     cnh: digits(values.cnh),
     passportNumber: digits(values.passportNumber),
