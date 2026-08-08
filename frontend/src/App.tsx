@@ -10,9 +10,14 @@ const acceptedExtensions = ['.pdf', '.png', '.jpg', '.jpeg'];
 const themeStorageKey = 'poc-document-intelligence:theme';
 const authorizationStorageKey = 'poc-document-intelligence:authorization-acknowledged';
 const accessKeyStorageKey = 'poc-document-intelligence:access-key';
+const genericProcessingErrorMessage = 'Não foi possível processar o documento. Tente novamente.';
 
 function isAccepted(file: File) {
   return acceptedTypes.has(file.type) || acceptedExtensions.some((extension) => file.name.toLowerCase().endsWith(extension));
+}
+
+function isPdf(file: File) {
+  return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 }
 
 function readTheme(): Theme {
@@ -25,6 +30,18 @@ function readAuthorizationAcknowledgement() {
 
 function readAccessKey() {
   return window.localStorage.getItem(accessKeyStorageKey) ?? '';
+}
+
+function compactJson(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(compactJson);
+  if (!value || typeof value !== 'object') return value;
+
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, entry]) => entry !== null)
+      .map(([key, entry]) => [key, compactJson(entry)])
+      .filter(([, entry]) => !(entry && typeof entry === 'object' && !Array.isArray(entry) && Object.keys(entry).length === 0)),
+  );
 }
 
 function UploadIcon() {
@@ -56,6 +73,7 @@ export default function App() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [screen, setScreen] = useState<ScreenState>('empty');
   const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [result, setResult] = useState<ExtractedDocument | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -72,6 +90,17 @@ export default function App() {
   useEffect(() => {
     window.localStorage.setItem(authorizationStorageKey, String(authorizationAcknowledged));
   }, [authorizationAcknowledged]);
+
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    setPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
 
   function chooseFile(nextFile: File | undefined) {
     if (!nextFile) return;
@@ -117,14 +146,14 @@ export default function App() {
       }
       setScreen('completed');
     } catch {
-      setError('Não foi possível processar o arquivo. Tente novamente.');
+      setError(genericProcessingErrorMessage);
       setScreen('ready');
     }
   }
 
   async function copyJson() {
-    if (!result) return;
-    await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
+    if (!displayedJson) return;
+    await navigator.clipboard.writeText(displayedJson);
     setCopied(true);
   }
 
@@ -138,6 +167,7 @@ export default function App() {
   }
 
   const showUpload = screen === 'empty' || screen === 'ready';
+  const displayedJson = result ? JSON.stringify(compactJson(result), null, 2) : null;
 
   return (
     <main className="page-shell" data-theme={theme}>
@@ -232,7 +262,20 @@ export default function App() {
                 <div className="upload-icon" aria-hidden="true"><UploadIcon /></div>
                 {file ? (
                   <div className="selected-file">
-                    <div className="selected-file-icon"><DocumentIcon /></div>
+                    <div className={`document-preview ${isPdf(file) ? 'pdf-preview' : ''}`}>
+                      {previewUrl && (isPdf(file) ? (
+                        <object
+                          data={`${previewUrl}#page=1&view=FitH`}
+                          type="application/pdf"
+                          aria-label="Prévia local da primeira página do PDF"
+                        >
+                          <DocumentIcon />
+                        </object>
+                      ) : (
+                        <img src={previewUrl} alt={`Prévia local de ${file.name}`} />
+                      ))}
+                      {isPdf(file) && <span>PDF</span>}
+                    </div>
                     <div>
                       <strong>{file.name}</strong>
                       <span>{(file.size / 1024 / 1024).toFixed(1)} MB · pronto para extrair</span>
@@ -266,7 +309,7 @@ export default function App() {
             </div>
           )}
 
-          {screen === 'completed' && result && (
+          {screen === 'completed' && displayedJson && (
             <section className="result-card">
               <div className="result-header">
                 <div className="result-title">
@@ -278,7 +321,7 @@ export default function App() {
                 </div>
                 <button type="button" className="secondary-button" onClick={copyJson}>{copied ? 'JSON copiado' : 'Copiar JSON'}</button>
               </div>
-              <pre>{JSON.stringify(result, null, 2)}</pre>
+              <pre>{displayedJson}</pre>
               <div className="result-footer">
                 <span><DocumentIcon /> {file?.name}</span>
                 <button type="button" className="text-button" onClick={reset}>VOLTAR</button>

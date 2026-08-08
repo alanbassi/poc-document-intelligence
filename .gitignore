@@ -28,3 +28,6 @@ backend/dist/
 
 # Massa sintética reproduzível; gerada localmente antes dos testes
 test-data/generated/
+
+# Arquivos temporários locais, inclusive documentos usados em validação manual
+tmp/

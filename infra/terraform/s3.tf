@@ -54,4 +54,14 @@ resource "aws_s3_bucket_lifecycle_configuration" "data" {
       days = 7
     }
   }
+  rule {
+    id     = "expire-normalized-documents"
+    status = "Enabled"
+    filter {
+      prefix = "normalized/"
+    }
+    expiration {
+      days = 7
+    }
+  }
 }

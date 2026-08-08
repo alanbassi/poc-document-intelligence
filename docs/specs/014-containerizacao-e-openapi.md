@@ -40,7 +40,7 @@ O perfil `lambda` é apenas para empacotamento/diagnóstico da função. Como a 
 - `POST /v1/documents` cria um processamento e devolve URL pré-assinada de upload.
 - `POST /v1/documents/{documentId}/complete` valida o arquivo enviado e inicia o BDA.
 - `GET /v1/documents/{documentId}` devolve o status e, ao concluir, o JSON extraído.
-- São aceitos PDF (até duas páginas), PNG e JPEG; os campos ilegíveis retornam `null`.
+- São aceitos PDF (até cinco páginas), PNG e JPEG; os campos ilegíveis retornam `null`.
 
 ## Critérios de aceite
 

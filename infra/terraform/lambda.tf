@@ -1,6 +1,6 @@
 data "archive_file" "lambda" {
   type        = "zip"
-  source_file = "${path.module}/../../backend/dist/handler.cjs"
+  source_dir  = "${path.module}/../../backend/dist"
   output_path = "${path.module}/.build/lambda.zip"
 }
 
@@ -11,8 +11,8 @@ resource "aws_lambda_function" "api" {
   handler          = "handler.handler"
   filename         = data.archive_file.lambda.output_path
   source_code_hash = data.archive_file.lambda.output_base64sha256
-  timeout          = 30
-  memory_size      = 512
+  timeout          = 60
+  memory_size      = 1024
 
   environment {
     variables = {

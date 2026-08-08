@@ -7,6 +7,7 @@ const accessKey = 'test-access-key';
 const result = {
   documentType: 'RG', fullName: 'ANA EXEMPLO TESTE', cpf: '00000000000', rg: '000000000', cnh: null,
   passportNumber: null, birthDate: '1990-05-20', issuingAuthority: 'SSP', state: 'SP',
+  marriage: null, voter: null, military: null, residence: null, crm: null, citizenCard: null, workCard: null,
 };
 
 async function mockSuccessfulFlow(page: Page) {
@@ -46,6 +47,23 @@ test('bloqueia anexo até a declaração de uso autorizado', async ({ page }) =>
   await expect(page.getByRole('alert')).toContainText('Confirme o uso autorizado');
 });
 
+test('mostra uma prévia local da imagem selecionada antes do envio', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('input[type=checkbox]').check();
+  await page.locator('input[type=file]').setInputFiles(join(generatedDirectory, 'cnh-clean.png'));
+
+  await expect(page.getByAltText('Prévia local de cnh-clean.png')).toBeVisible();
+  await expect(page.getByText('pronto para extrair')).toBeVisible();
+});
+
+test('mostra a primeira página do PDF selecionado antes do envio', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('input[type=checkbox]').check();
+  await page.locator('input[type=file]').setInputFiles(join(generatedDirectory, 'rg-clean.pdf'));
+
+  await expect(page.getByLabel('Prévia local da primeira página do PDF')).toBeVisible();
+});
+
 test('envia arquivo, aguarda processamento e mostra JSON', async ({ page }) => {
   await mockSuccessfulFlow(page);
   await page.goto('/');
@@ -56,10 +74,12 @@ test('envia arquivo, aguarda processamento e mostra JSON', async ({ page }) => {
 
   await expect(page.getByText('JSON extraído')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('pre')).toContainText('ANA EXEMPLO TESTE');
+  await expect(page.locator('pre')).not.toContainText('passportNumber');
+  await expect(page.locator('pre')).not.toContainText('marriage');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('poc-document-intelligence:access-key'))).toBe(accessKey);
 });
 
-test('apresenta falha técnica e permite nova tentativa', async ({ page }) => {
+test('apresenta mensagem genérica e permite nova tentativa', async ({ page }) => {
   await page.route('http://api.poc.test/**', async (route) => {
     const request = route.request();
     if (request.method() === 'POST' && request.url().endsWith('/v1/documents')) {
@@ -67,7 +87,7 @@ test('apresenta falha técnica e permite nova tentativa', async ({ page }) => {
       return;
     }
     if (request.method() === 'POST') {
-      await route.fulfill({ json: { documentId: 'failed-document-id', status: 'PROCESSING' } });
+      await route.fulfill({ status: 400, json: { message: 'O PDF possui 6 páginas. Envie um arquivo com até 5 páginas.' } });
       return;
     }
     await route.fulfill({ json: { documentId: 'failed-document-id', status: 'FAILED' } });
@@ -77,6 +97,6 @@ test('apresenta falha técnica e permite nova tentativa', async ({ page }) => {
   await page.locator('input[type=checkbox]').check();
   await page.locator('input[type=file]').setInputFiles(join(generatedDirectory, 'rg-clean.pdf'));
   await page.getByRole('button', { name: /Extrair JSON/ }).click();
-  await expect(page.getByRole('alert')).toContainText('Não foi possível processar o arquivo', { timeout: 10_000 });
+  await expect(page.getByRole('alert')).toContainText('Não foi possível processar o documento. Tente novamente.', { timeout: 10_000 });
   await expect(page.getByRole('button', { name: /Extrair JSON/ })).toBeVisible();
 });

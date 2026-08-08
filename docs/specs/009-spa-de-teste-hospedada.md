@@ -33,14 +33,21 @@ src/
 3. JSON extraído
 ```
 
-- Aceitar RG, CIN, CPF, CNH e passaporte em PDF de até duas páginas, PNG ou JPG/JPEG.
+- Aceitar RG, CIN, CPF, CNH, passaporte, certidão de casamento, título de eleitor, alistamento militar, comprovante de residência, CRM, Cartão do Cidadão e CTPS em PDF de até cinco páginas, PNG ou JPG/JPEG. Falhas no fluxo de envio, processamento ou consulta exibem sempre a mensagem genérica `Não foi possível processar o documento. Tente novamente.`, sem expor detalhes internos da API ou AWS.
+- Depois da seleção e antes do envio, exibir uma miniatura local: a imagem selecionada ou a primeira página visível do PDF no visualizador nativo do navegador.
 - Enquanto o BDA processa, mostrar apenas uma mensagem de andamento.
-- Ao terminar, mostrar um painel de JSON com botão para copiar.
+- Ao terminar, mostrar um painel de JSON compacto com botão para copiar. A tela e a cópia removem recursivamente campos com valor `null`, mas a resposta original da API e seu contrato não são alterados.
 - Em falha técnica, mostrar mensagem simples e permitir novo anexo.
+- Exibir um favicon próprio da PoC na aba do navegador.
+
+## Privacidade da prévia
+
+- A prévia usa uma URL temporária criada pelo navegador e é descartada quando o arquivo é trocado, removido ou a tela é fechada.
+- Ela não envia o arquivo antecipadamente, não salva o conteúdo em `localStorage` e não registra dados do documento.
 
 ## Fora do escopo
 
-Prévia de PDF, cartões de campos, score de confiança, evidências, validações exibidas, revisão manual, decisões de negócio e histórico.
+Renderização avançada de PDF, cartões de campos, score de confiança, evidências, validações exibidas, revisão manual, decisões de negócio e histórico.
 
 O navegador pode salvar a preferência de tema, a confirmação da declaração de uso autorizado e a última API key que obteve uma extração bem-sucedida. Não pode salvar PDF, JSON ou dados extraídos.
 

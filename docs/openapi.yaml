@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: |
     API da PoC para enviar documentos brasileiros de identidade e consultar o JSON extraído.
-    Aceita PDF (até duas páginas), PNG e JPG/JPEG. A API não confirma a autenticidade do documento.
+    Aceita PDF (até cinco páginas), PNG e JPG/JPEG. A API não confirma a autenticidade do documento.
 servers:
   - url: https://m49dbbwnvb.execute-api.us-east-1.amazonaws.com
     description: Ambiente de demonstração AWS
@@ -161,11 +161,11 @@ components:
           description: Mensagem genérica apresentada quando o processamento falha.
     ExtractedDocument:
       type: object
-      required: [documentType, fullName, cpf, rg, cnh, passportNumber, birthDate, issuingAuthority, state]
+      required: [documentType, fullName, cpf, rg, cnh, passportNumber, birthDate, issuingAuthority, state, marriage, voter, military, residence, crm, citizenCard, workCard, pis]
       properties:
         documentType:
           type: string
-          enum: [RG, CIN, CPF, CNH, PASSPORT, UNKNOWN]
+          enum: [RG, CIN, CPF, CNH, PASSAPORTE, DESCONHECIDO, CERTIDAO_DE_CASAMENTO, CERTIDAO_DE_UNIAO_ESTAVEL, TITULO_DE_ELEITOR, ALISTAMENTO_MILITAR, COMPROVANTE_DE_RESIDENCIA, CRM, CARTAO_DO_CIDADAO, CTPS, PIS]
         fullName:
           type: [string, 'null']
         cpf:
@@ -184,6 +184,93 @@ components:
           type: [string, 'null']
         state:
           type: [string, 'null']
+        marriage:
+          $ref: '#/components/schemas/MarriageDetails'
+        voter:
+          $ref: '#/components/schemas/VoterDetails'
+        military:
+          $ref: '#/components/schemas/MilitaryDetails'
+        residence:
+          $ref: '#/components/schemas/ResidenceDetails'
+        crm:
+          $ref: '#/components/schemas/CrmDetails'
+        citizenCard:
+          $ref: '#/components/schemas/CitizenCardDetails'
+        workCard:
+          $ref: '#/components/schemas/WorkCardDetails'
+        pis:
+          $ref: '#/components/schemas/PisDetails'
+    MarriageDetails:
+      type: [object, 'null']
+      required: [spouse1FullName, spouse2FullName, marriageDate, registryOffice, registrationNumber, book, sheet, term]
+      properties:
+        spouse1FullName: { type: [string, 'null'] }
+        spouse2FullName: { type: [string, 'null'] }
+        marriageDate: { type: [string, 'null'], format: date }
+        registryOffice: { type: [string, 'null'] }
+        registrationNumber: { type: [string, 'null'] }
+        book: { type: [string, 'null'] }
+        sheet: { type: [string, 'null'] }
+        term: { type: [string, 'null'] }
+    VoterDetails:
+      type: [object, 'null']
+      required: [registrationNumber, zone, section, municipality, issueDate]
+      properties:
+        registrationNumber: { type: [string, 'null'] }
+        zone: { type: [string, 'null'] }
+        section: { type: [string, 'null'] }
+        municipality: { type: [string, 'null'] }
+        issueDate: { type: [string, 'null'], format: date }
+    MilitaryDetails:
+      type: [object, 'null']
+      required: [registrationNumber]
+      properties:
+        registrationNumber: { type: [string, 'null'] }
+    ResidenceDetails:
+      type: [object, 'null']
+      required: [issuer, issueDate, dueDate, referenceMonth, street, number, complement, neighborhood, city, state, postalCode]
+      properties:
+        issuer: { type: [string, 'null'] }
+        issueDate: { type: [string, 'null'], format: date }
+        dueDate: { type: [string, 'null'], format: date }
+        referenceMonth: { type: [string, 'null'], pattern: '^\\d{2}/\\d{4}$' }
+        street: { type: [string, 'null'] }
+        number: { type: [string, 'null'] }
+        complement: { type: [string, 'null'] }
+        neighborhood: { type: [string, 'null'] }
+        city: { type: [string, 'null'] }
+        state: { type: [string, 'null'] }
+        postalCode: { type: [string, 'null'] }
+    CrmDetails:
+      type: [object, 'null']
+      required: [registrationNumber, state]
+      properties:
+        registrationNumber: { type: [string, 'null'] }
+        state: { type: [string, 'null'] }
+    CitizenCardDetails:
+      type: [object, 'null']
+      required: [cardNumber, cardIssueNumber, issueDate, issuer]
+      properties:
+        cardNumber: { type: [string, 'null'] }
+        cardIssueNumber: { type: [string, 'null'] }
+        issueDate: { type: [string, 'null'], format: date }
+        issuer: { type: [string, 'null'] }
+    WorkCardDetails:
+      type: [object, 'null']
+      required: [format, number, series, state, issueDate]
+      properties:
+        format: { type: [string, 'null'], description: FISICA ou DIGITAL quando visível. }
+        number: { type: [string, 'null'] }
+        series: { type: [string, 'null'] }
+        state: { type: [string, 'null'] }
+        issueDate: { type: [string, 'null'], format: date }
+    PisDetails:
+      type: [object, 'null']
+      required: [nit, administrator, registrationDate]
+      properties:
+        nit: { type: [string, 'null'], description: "Número NIT/PIS normalizado, sem máscara." }
+        administrator: { type: [string, 'null'], description: "Administrador do NIT quando explicitamente visível, por exemplo PIS ou PASEP." }
+        registrationDate: { type: [string, 'null'], format: date }
     ErrorResponse:
       type: object
       required: [message]

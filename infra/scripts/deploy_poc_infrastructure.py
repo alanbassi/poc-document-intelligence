@@ -17,7 +17,7 @@ def npm_cli() -> str:
 def build_backend(npm: str) -> None:
     backend = REPOSITORY_ROOT / "backend"
     run([npm, "ci"], cwd=backend)
-    run([npm, "run", "build"], cwd=backend)
+    run([npm, "run", "build:lambda"], cwd=backend)
 
 
 def build_frontend(npm: str) -> None:

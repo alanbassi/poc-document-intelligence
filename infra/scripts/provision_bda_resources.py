@@ -84,7 +84,7 @@ def ensure_project(client: Any) -> str:
 
     response = client.create_data_automation_project(
         projectName=PROJECT_NAME,
-        projectDescription="PoC for Brazilian identity-document extraction.",
+        projectDescription="PoC for Brazilian personal-document extraction.",
         projectType="ASYNC",
         projectStage="LIVE",
         standardOutputConfiguration=STANDARD_OUTPUT_CONFIGURATION,

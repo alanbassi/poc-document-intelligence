@@ -1,8 +1,10 @@
 import { readFile } from 'node:fs/promises';
+import { deepStrictEqual } from 'node:assert';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-type ExpectedDocument = Record<string, string | null>;
+type ExpectedScalar = string | null;
+type ExpectedDocument = Record<string, ExpectedScalar | Record<string, ExpectedScalar>>;
 type Fixture = {
   id: string;
   fileName: string;
@@ -40,7 +42,10 @@ async function pause(milliseconds: number) {
 }
 
 const manifest = JSON.parse(await readFile(join(generatedDirectory, 'fixture-manifest.json'), 'utf8')) as Manifest;
-const fixtures = manifest.fixtures.filter((fixture) => fixture.runInAwsSmoke || fixture.expectedApiStatus === 'REJECTED');
+const requestedFixtureIds = process.env.POC_E2E_FIXTURES?.split(',').map((id) => id.trim()).filter(Boolean);
+const fixtures = requestedFixtureIds?.length
+  ? manifest.fixtures.filter((fixture) => requestedFixtureIds.includes(fixture.id))
+  : manifest.fixtures.filter((fixture) => fixture.runInAwsSmoke || fixture.expectedApiStatus === 'REJECTED');
 if (!fixtures.length) throw new Error('No AWS smoke fixtures found. Run npm run generate:test-data first.');
 
 for (const fixture of fixtures) {
@@ -71,7 +76,11 @@ for (const fixture of fixtures) {
   }
   if (!result) throw new Error(`${fixture.id}: timed out waiting for BDA.`);
   for (const [field, expected] of Object.entries(fixture.expected!)) {
-    if (result[field] !== expected) throw new Error(`${fixture.id}: expected ${field}=${expected}, received ${result[field]}`);
+    try {
+      deepStrictEqual(result[field], expected);
+    } catch {
+      throw new Error(`${fixture.id}: expected ${field} to match the synthetic manifest.`);
+    }
   }
   console.log(`PASS ${fixture.id}`);
 }

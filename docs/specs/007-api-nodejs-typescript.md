@@ -78,7 +78,7 @@ Cada item usa `documentId` como chave primária e contém somente:
 ## Validação e erros
 
 - Aceitar `application/pdf`, `image/png` e `image/jpeg`.
-- PDF: até duas páginas; imagens: uma imagem. A checagem de páginas de PDF usa uma única biblioteca leve (`pdf-lib`) dentro do serviço.
+- PDF: até cinco páginas; imagens: uma imagem. A checagem de páginas de PDF usa uma única biblioteca leve (`pdf-lib`) dentro do serviço.
 - Falhas de arquivo, S3 ou BDA retornam `FAILED` com mensagem técnica segura, sem incluir CPF, nome ou conteúdo do arquivo nos logs.
 - A Lambda não confirma autenticidade do documento, não toma decisões e não inventa valores.
 

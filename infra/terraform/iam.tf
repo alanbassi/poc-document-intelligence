@@ -30,7 +30,7 @@ data "aws_iam_policy_document" "lambda" {
   statement {
     effect    = "Allow"
     actions   = ["s3:GetObject", "s3:HeadObject", "s3:PutObject"]
-    resources = ["${aws_s3_bucket.data.arn}/uploads/*", "${aws_s3_bucket.data.arn}/bda-output/*"]
+    resources = ["${aws_s3_bucket.data.arn}/uploads/*", "${aws_s3_bucket.data.arn}/normalized/*", "${aws_s3_bucket.data.arn}/bda-output/*"]
   }
 
   statement {

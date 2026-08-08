@@ -2,15 +2,15 @@
 
 ## Resumo
 
-O custo fixo estimado com os recursos parados é **US$ 1/mês**, referente a uma chave KMS gerenciada pela empresa. Em reais, isso fica aproximadamente entre **R$ 5 e R$ 6**, antes de IOF, impostos e variação cambial. Não há banco de dados, servidores permanentes ou componentes de orquestração.
+O custo fixo estimado com os recursos parados é **US$ 1/mês**, referente a uma chave KMS gerenciada pela empresa. Em reais, isso fica aproximadamente entre **R$ 5 e R$ 6**, antes de IOF, impostos e variação cambial. Há um DynamoDB on-demand, mas não há servidores permanentes nem componentes de orquestração.
 
-O custo principal é o BDA, cobrado por página ou imagem processada. Os Blueprints desta PoC possuem menos de 30 campos, portanto usam a faixa inicial de Custom Output.
+O custo principal é o BDA, cobrado por página ou imagem processada. Os Blueprints desta PoC possuem **45 campos**. No Custom Output, os 15 campos acima de 30 acrescentam **US$ 0,0075** por página ou imagem processada.
 
 | Arquivo | BDA | Referência em reais* |
 |---|---:|---:|
-| Imagem PNG/JPG/JPEG | US$ 0,005 por imagem | ~R$ 0,03 |
-| PDF de 1 página | US$ 0,04 | ~R$ 0,22 |
-| PDF de 2 páginas | US$ 0,08 | ~R$ 0,44 |
+| Imagem PNG/JPG/JPEG | US$ 0,0125 por imagem | ~R$ 0,07 |
+| PDF de 1 página | US$ 0,0475 | ~R$ 0,26 |
+| PDF de 2 páginas | US$ 0,095 | ~R$ 0,52 |
 
 \*Simulação simples com US$ 1 = R$ 5,50; impostos, IOF e câmbio da fatura não incluídos.
 
@@ -20,8 +20,8 @@ Os valores abaixo consideram somente a parte relevante da PoC: a leitura no BDA.
 
 | Volume mensal | Imagens | PDFs de 1 página | PDFs de 2 páginas |
 |---|---:|---:|
-| 100 arquivos | ~US$ 0,50 / R$ 2,75 | ~US$ 4,00 / R$ 22,00 | ~US$ 8,00 / R$ 44,00 |
-| 1.000 arquivos | ~US$ 5,00 / R$ 27,50 | ~US$ 40,00 / R$ 220,00 | ~US$ 80,00 / R$ 440,00 |
+| 100 arquivos | ~US$ 1,25 / R$ 6,88 | ~US$ 4,75 / R$ 26,13 | ~US$ 9,50 / R$ 52,25 |
+| 1.000 arquivos | ~US$ 12,50 / R$ 68,75 | ~US$ 47,50 / R$ 261,25 | ~US$ 95,00 / R$ 522,50 |
 
 ## Recursos da PoC
 
@@ -32,12 +32,12 @@ Os valores abaixo consideram somente a parte relevante da PoC: a leitura no BDA.
 | API Gateway HTTP API | Rotas da tela para a Lambda | Sem custo fixo; HTTP API é cobrada por requisição e é residual neste volume. |
 | AWS Lambda | Iniciar e consultar o BDA | Sem custo fixo; cobrança por requisição e duração, residual neste volume. |
 | Amazon DynamoDB on-demand | Status, identificador do job e JSON final | Centavos neste volume; sem custo fixo. |
-| Bedrock Data Automation | Ler e estruturar PDFs e imagens | Principal custo variável: US$ 0,04/página PDF ou US$ 0,005/imagem nesta PoC. |
+| Bedrock Data Automation | Ler e estruturar PDFs e imagens | Principal custo variável: US$ 0,0475/página PDF ou US$ 0,0125/imagem nesta PoC. |
 | AWS KMS | Criptografia dos arquivos sensíveis no S3 | US$ 1/mês pela chave; uso dentro do Free Tier esperado na PoC. |
 
 ## Controles simples
 
-- Limite de duas páginas por PDF; imagens contam como um único documento visual.
+- Limite de cinco páginas por PDF; imagens contam como um único documento visual.
 - Exclusão automática do arquivo enviado e resultado bruto após 7 dias.
 - TTL de 7 dias no DynamoDB para status e JSON final.
 - Sem reprocessar o mesmo arquivo sem ação explícita do testador.

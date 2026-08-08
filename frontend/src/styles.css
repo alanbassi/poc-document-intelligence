@@ -71,7 +71,11 @@ svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-lineca
 .upload-icon { display: grid; place-items: center; width: 54px; height: 54px; padding: 15px; border-radius: 17px; color: #1a61c9; background: linear-gradient(145deg, #e5efff, #f1f6ff); }
 
 .selected-file { display: flex; align-items: center; gap: 12px; max-width: 100%; padding: 8px 14px; border: 1px solid #d9e7fb; border-radius: 12px; background: #f5f9ff; text-align: left; }
-.selected-file-icon { flex: 0 0 auto; width: 30px; height: 30px; padding: 6px; border-radius: 8px; color: #175cd3; background: #dceaff; }
+.document-preview { position: relative; flex: 0 0 auto; width: 68px; height: 76px; overflow: hidden; border: 1px solid #c8d9eb; border-radius: 8px; color: #175cd3; background: #dceaff; box-shadow: 0 2px 6px rgb(24 75 127 / 12%); }
+.document-preview img, .document-preview object { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; background: #fff; }
+.document-preview.pdf-preview { background: #fff; }
+.document-preview.pdf-preview object { width: 150%; height: 150%; margin: -19% -25%; pointer-events: none; }
+.document-preview > span { position: absolute; right: 4px; bottom: 4px; padding: 2px 4px; border-radius: 4px; color: #fff; background: rgb(16 43 72 / 82%); font-size: 0.58rem; font-weight: 800; letter-spacing: 0.06em; }
 .selected-file div:last-child { min-width: 0; }
 .selected-file strong, .selected-file span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .selected-file strong { font-size: 0.9rem; }
@@ -148,7 +152,7 @@ pre { overflow: auto; margin: 0; padding: 22px 24px; border-radius: 13px; color:
 .page-shell[data-theme='dark'] .upload-area.is-dragging { border-color: #6ba8f4; background: #163553; }
 .page-shell[data-theme='dark'] .upload-icon { color: #9ac7ff; background: linear-gradient(145deg, #1c4774, #183a60); }
 .page-shell[data-theme='dark'] .selected-file { border-color: #365879; background: #173653; }
-.page-shell[data-theme='dark'] .selected-file-icon { color: #9ac7ff; background: #244e78; }
+.page-shell[data-theme='dark'] .document-preview { border-color: #365879; background: #244e78; }
 .page-shell[data-theme='dark'] .selected-file span,
 .page-shell[data-theme='dark'] .format-hint,
 .page-shell[data-theme='dark'] .result-footer span,

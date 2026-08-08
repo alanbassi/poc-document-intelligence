@@ -34,6 +34,13 @@ const demonstrationResult: ExtractedDocument = {
   birthDate: '1990-05-20',
   issuingAuthority: 'SSP',
   state: 'SP',
+  marriage: null,
+  voter: null,
+  military: null,
+  residence: null,
+  crm: null,
+  citizenCard: null,
+  workCard: null,
 };
 
 async function pause(milliseconds: number) {

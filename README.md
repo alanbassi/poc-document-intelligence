@@ -8,24 +8,28 @@
 
 PoC técnica para anexar um documento de identidade brasileiro em **PDF, PNG ou JPG/JPEG** e receber um JSON com os dados extraídos pelo Amazon Bedrock Data Automation (BDA).
 
+> A versão implantada também processa **certidão de casamento e de união estável**, título de eleitor, alistamento militar, comprovante de residência, CRM, Cartão do Cidadão e CTPS física ou digital, conforme as [Specs](docs/specs/README.md).
+
 > A PoC lê informações; ela não confirma a autenticidade do documento, não aprova cadastros e não toma decisões de negócio.
 
 ## Teste a PoC
 
 - **Front:** https://d1el63dnzbf007.cloudfront.net
-- **API key de demonstração:** `z9QiseKZLou-9jalqVDKr0dr4kI_u-ii`
 
-Use apenas documentos sintéticos ou formalmente autorizados. A chave é compartilhada, exclusiva para demonstração e pode ser rotacionada a qualquer momento. Não envie documentos pessoais reais.
+Use apenas documentos sintéticos ou formalmente autorizados. A API key de demonstração é distribuída somente por canal autorizado, pode ser rotacionada a qualquer momento e não deve ser registrada no Git. Não envie documentos pessoais reais.
 
 ## O que ela extrai
 
 | Campo | Descrição |
 |---|---|
-| `documentType` | Tipo identificado: `RG`, `CIN`, `CPF`, `CNH`, `PASSPORT` ou `UNKNOWN`. |
+| `documentType` | Tipo identificado, incluindo `CARTAO_DO_CIDADAO`, certidão, eleitor, alistamento, residência, CRM e `CTPS`. |
 | `fullName` | Nome completo. |
 | `cpf`, `rg`, `cnh`, `passportNumber` | Números normalizados, sem máscara. |
 | `birthDate` | Data no padrão `YYYY-MM-DD`. |
 | `issuingAuthority`, `state` | Órgão emissor e UF quando visíveis. |
+| `citizenCard` | Número principal, número da via, data de emissão e emissor do Cartão do Cidadão quando visíveis. |
+| `workCard` | Formato e dados de identificação visíveis da CTPS física ou digital; não inclui vínculos trabalhistas. |
+| `marriage`, `voter`, `military`, `residence`, `crm` | Campos específicos de certidões, título eleitoral, alistamento, endereço e CRM, conforme aplicáveis. |
 
 Campos ausentes ou ilegíveis retornam como `null`. O CPF passa pela validação dos dígitos verificadores.
 
@@ -63,7 +67,8 @@ SPA mostra o JSON extraído
 
 ## Limites da PoC
 
-- Aceita PDF de até duas páginas, PNG e JPG/JPEG.
+- Aceita PDF de até cinco páginas, PNG e JPG/JPEG. Quando o limite é excedido, a tela informa a quantidade de páginas encontrada.
+- Documentos escaneados (PDF, PNG ou JPG) usam compressão adaptativa somente quando a imagem normalizada excede 5 MB.
 - O arquivo e a saída são removidos após sete dias.
 - A API key é somente uma proteção mínima para demonstração; não é um mecanismo de autenticação de produção.
 - Para documentos reais, é necessária autorização formal e avaliação de privacidade/LGPD antes do envio.
@@ -75,6 +80,17 @@ SPA mostra o JSON extraído
 - [Roteiro de teste](docs/roteiro-teste-extracao.md)
 - [Orçamento AWS](docs/orcamento-infraestrutura-aws.md)
 - [Specs](docs/specs/README.md)
+- [Decisões de arquitetura (ADRs)](docs/README.md#decisões-de-arquitetura)
+- [Spec 015 - pré-processamento de documentos escaneados](docs/specs/015-pre-processamento-de-documentos-escaneados.md)
+- [Spec 016 - certidão de casamento](docs/specs/016-certidao-de-casamento.md)
+- [Spec 017 - novos tipos documentais](docs/specs/017-novos-tipos-documentais.md)
+- [Spec 018 - Cartão do Cidadão](docs/specs/018-cartao-do-cidadao.md)
+- [Spec 019 - RG frente e verso](docs/specs/019-rg-frente-e-verso.md)
+- [Spec 020 - CTPS física e digital](docs/specs/020-ctps-fisica-e-digital.md)
+- [Spec 021 - comprovante de residência (endereço genérico)](docs/specs/021-comprovante-residencia-endereco-generico.md)
+- [Spec 022 - certidão de união estável](docs/specs/022-certidao-uniao-estavel.md)
+- [Spec 023 - compressão adaptativa para BDA](docs/specs/023-compressao-adaptativa-imagens-bda.md)
+- [Spec 024 - normalização de orientação para RG escaneado](docs/specs/024-normalizacao-orientacao-rg-escaneado.md)
 - [Contrato da API (OpenAPI/Swagger)](docs/openapi.yaml)
 
 ## Desenvolvimento local

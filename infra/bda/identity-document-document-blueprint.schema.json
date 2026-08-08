@@ -1,16 +1,16 @@
 {
-  "class": "BrazilianIdentityDocument",
-  "description": "Extract visible data from Brazilian RG, CIN, CPF and CNH documents, and passports. Do not infer, complete or invent values. A document that merely contains a CPF is not necessarily an identity document.",
+  "class": "BrazilianPersonalDocument",
+  "description": "Extract visible data from the Brazilian documents supported by this PoC: RG, CIN, CPF, CNH, passport, marriage certificate, voter registration card, military enlistment document, proof of residence, CRM, Cartao do Cidadao and CTPS physical or digital. Do not infer, complete or invent values. A document that merely contains a CPF is not necessarily an identity document.",
   "properties": {
     "documentType": {
       "type": "string",
       "inferenceType": "explicit",
-      "instruction": "Classify the apparent document only as RG, CIN, CPF, CNH, PASSPORT or UNKNOWN. Do not certify authenticity or validity. Use UNKNOWN if the type is not clear."
+      "instruction": "Classify only as RG, CIN, CPF, CNH, PASSAPORTE, CERTIDAO_DE_CASAMENTO, CERTIDAO_DE_UNIAO_ESTAVEL, TITULO_DE_ELEITOR, ALISTAMENTO_MILITAR, COMPROVANTE_DE_RESIDENCIA, CRM, CARTAO_DO_CIDADAO, CTPS or DESCONHECIDO. Use COMPROVANTE_DE_RESIDENCIA for a visible bill or service account with billing text and recipient address; company name is not required. Use DESCONHECIDO when unclear."
     },
     "fullName": {
       "type": "string",
       "inferenceType": "explicit",
-      "instruction": "Extract the holder's full name only when it is visibly printed in the document."
+      "instruction": "Extract the holder's full name only when it is visibly printed in the document. Return only the name value; never include a nearby label or heading such as NOME, TITULAR or PORTADOR."
     },
     "cpf": {
       "type": "string",
@@ -20,7 +20,7 @@
     "rg": {
       "type": "string",
       "inferenceType": "explicit",
-      "instruction": "Extract the Brazilian RG number only when visibly printed."
+      "instruction": "For RG only, extract the Brazilian RG number when it is directly associated with an explicit label such as REGISTRO GERAL, RG or an equivalent label. On front-and-back identity document photos, do not use an unlabeled serial number, auxiliary code or other numeric value as RG. Do not infer RG from its numeric format alone."
     },
     "cnh": {
       "type": "string",
@@ -46,6 +46,170 @@
       "type": "string",
       "inferenceType": "explicit",
       "instruction": "Extract the Brazilian state abbreviation associated with the issuing authority only when visibly printed."
+    },
+    "marriageSpouse1FullName": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CERTIDAO_DE_CASAMENTO only, extract the first spouse name exactly as visibly printed. Do not select a spouse when the document type is not a marriage certificate."
+    },
+    "marriageSpouse2FullName": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CERTIDAO_DE_CASAMENTO only, extract the second spouse name exactly as visibly printed. Do not select a spouse when the document type is not a marriage certificate."
+    },
+    "marriageDate": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CERTIDAO_DE_CASAMENTO only, extract a date only when it is explicitly associated with the marriage or its registration. Do not use an issue, signature, authentication or seal date as the marriage date. Return no value when the date purpose is ambiguous."
+    },
+    "marriageRegistryOffice": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CERTIDAO_DE_CASAMENTO only, extract the registry office or civil registry name when visibly printed."
+    },
+    "marriageRegistrationNumber": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CERTIDAO_DE_CASAMENTO only, extract the registration number when visibly printed."
+    },
+    "marriageBook": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CERTIDAO_DE_CASAMENTO only, extract the book identifier when visibly printed."
+    },
+    "marriageSheet": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CERTIDAO_DE_CASAMENTO only, extract the sheet or page identifier when visibly printed."
+    },
+    "marriageTerm": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CERTIDAO_DE_CASAMENTO only, extract the numeric or alphanumeric term identifier only when it is explicitly paired with a TERMO label. Do not return a generic sentence that merely mentions termo."
+    },
+    "voterRegistrationNumber": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For TITULO_DE_ELEITOR only, extract the voter registration number when visibly printed."
+    },
+    "voterZone": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For TITULO_DE_ELEITOR only, extract the electoral zone when visibly printed."
+    },
+    "voterSection": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For TITULO_DE_ELEITOR only, extract the electoral section when visibly printed."
+    },
+    "voterMunicipality": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For TITULO_DE_ELEITOR only, extract the electoral domicile municipality only when visibly printed. Do not infer it from the electoral zone or state."
+    },
+    "voterIssueDate": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For TITULO_DE_ELEITOR only, extract the date explicitly labelled DATA DE EMISSAO, EMISSAO or equivalent issue-date label. Do not use date of birth, election date or any other date when the purpose is unclear."
+    },
+    "militaryRegistrationNumber": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For ALISTAMENTO_MILITAR only, extract the military registration or enlistment number when visibly printed."
+    },
+    "residenceStreet": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the street, avenue, road or address line when visibly printed."
+    },
+    "residenceNumber": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the address number when visibly printed."
+    },
+    "residenceComplement": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the address complement when visibly printed."
+    },
+    "residenceNeighborhood": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the neighborhood when visibly printed."
+    },
+    "residenceCity": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the city when visibly printed."
+    },
+    "residenceState": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the Brazilian state abbreviation when visibly printed."
+    },
+      "residencePostalCode": {
+        "type": "string",
+        "inferenceType": "explicit",
+        "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the postal code when visibly printed."
+      },
+      "residenceIssuer": { "type": "string", "inferenceType": "explicit", "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the visible service provider or bill issuer, such as VIVO, without account or customer numbers." },
+      "residenceIssueDate": { "type": "string", "inferenceType": "explicit", "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the date explicitly labelled DATA DE EMISSAO." },
+      "residenceDueDate": { "type": "string", "inferenceType": "explicit", "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the date explicitly labelled VENCIMENTO." },
+      "residenceReferenceMonth": { "type": "string", "inferenceType": "explicit", "instruction": "For COMPROVANTE_DE_RESIDENCIA only, extract the visibly labelled MES REFERENCIA in MM/YYYY." },
+    "crmRegistrationNumber": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CRM only, extract the professional registration number when visibly printed. Do not validate it against an external council."
+    },
+    "crmState": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CRM only, extract the Brazilian state abbreviation associated with the professional registration when visibly printed."
+    },
+    "citizenCardNumber": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CARTAO_DO_CIDADAO only, extract the main card number visibly printed on the card. Do not treat a small sequence, version or via code as the main number, and do not identify it as CPF, PIS, PASEP or NIS unless that label is visibly printed."
+    },
+    "citizenCardIssueNumber": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CARTAO_DO_CIDADAO only, extract the card issue or copy number when it is visibly printed separately next to the main card number, such as 02. Do not concatenate it with the main card number and do not infer a value when it is absent or unclear."
+    },
+    "citizenCardIssueDate": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CARTAO_DO_CIDADAO only, extract the date explicitly labelled EMISSAO or issue date when visibly printed."
+    },
+    "citizenCardIssuer": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CARTAO_DO_CIDADAO only, extract the visible card issuer, such as CAIXA."
+    },
+    "workCardFormat": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For CTPS only, return FISICA when the document is a physical work-card booklet and DIGITAL when it is visibly identified as Carteira de Trabalho Digital. Return no value when the format is unclear."
+    },
+    "workCardNumber": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For physical CTPS only, extract the work-card number directly associated with NUMERO. Do not use CPF, PIS, CNPJ, contract or employment registration numbers."
+    },
+    "workCardSeries": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For physical CTPS only, extract the series value directly associated with SERIE. Do not concatenate it with the card number or state."
+    },
+    "workCardState": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For physical CTPS only, extract the Brazilian state abbreviation associated with the series when visibly printed."
+    },
+    "workCardIssueDate": {
+      "type": "string",
+      "inferenceType": "explicit",
+      "instruction": "For physical CTPS only, extract the date explicitly associated with DATA EMISSAO. Do not use employment admission, dismissal or contract dates."
     }
   }
 }

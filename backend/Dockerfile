@@ -8,10 +8,11 @@ RUN npm ci
 
 COPY tsconfig.json ./
 COPY src ./src
-RUN npm run build
+COPY scripts ./scripts
+RUN npm run build:lambda
 
 FROM public.ecr.aws/lambda/nodejs:22
 
-COPY --from=build /app/dist/handler.cjs ${LAMBDA_TASK_ROOT}/handler.cjs
+COPY --from=build /app/dist ${LAMBDA_TASK_ROOT}
 
 CMD ["handler.handler"]

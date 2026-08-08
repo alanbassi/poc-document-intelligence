@@ -5,12 +5,15 @@ import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { PDFDocument } from 'pdf-lib';
 import { bda, dynamo, s3 } from './aws-clients.js';
+import { extractCtpsFormatFromStandardOutput, extractLabeledRgFromStandardOutput, extractPisFromStandardOutput, extractResidenceFromStandardOutput, isCnisOrPisStatementFromStandardOutput, mergePisOcrFallback } from './bda-standard-output.js';
 import { config } from './config.js';
+import { extractNativePdfText, preparePdfInputs } from './document-preprocessor.js';
 import { HttpError } from './http.js';
-import { mapBdaResult } from './result-mapper.js';
-import type { DocumentRecord, PublicDocumentResponse } from './types.js';
+import { bdaResidencePostalCode, mapBdaResult, mergeExtractedDocuments } from './result-mapper.js';
+import type { BdaInvocation, DocumentRecord, PublicDocumentResponse } from './types.js';
 
 const acceptedContentTypes = new Set(['application/pdf', 'image/png', 'image/jpeg']);
+const maximumPdfPages = 5;
 
 type CreateUploadInput = { fileName: string; contentType: string; fileSize: number };
 
@@ -64,9 +67,16 @@ async function validateUploadedObject(record: DocumentRecord) {
 
   if (record.contentType === 'application/pdf') {
     const object = await s3.send(new GetObjectCommand({ Bucket: config.dataBucket, Key: record.sourceKey }));
-    const pdf = await PDFDocument.load(await streamToBytes(object.Body), { ignoreEncryption: true });
-    if (pdf.getPageCount() > 2) throw new HttpError(400, 'PDF files may contain at most two pages.');
+    const pdfBytes = await streamToBytes(object.Body);
+    const pdf = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+    const pageCount = pdf.getPageCount();
+    if (pageCount > maximumPdfPages) {
+      throw new HttpError(400, `O PDF possui ${pageCount} páginas. Envie um arquivo com até ${maximumPdfPages} páginas.`);
+    }
+    return pdfBytes;
   }
+
+  return undefined;
 }
 
 function outputPrefix(documentId: string) {
@@ -75,6 +85,59 @@ function outputPrefix(documentId: string) {
 
 function inputUri(sourceKey: string) {
   return `s3://${config.dataBucket}/${sourceKey}`;
+}
+
+type ProcessingInput = {
+  key: string;
+  contentType: 'application/pdf' | 'image/png' | 'image/jpeg';
+  normalized: boolean;
+};
+
+function normalizedKey(documentId: string, pageNumber: number, contentType: ProcessingInput['contentType']) {
+  return `normalized/${documentId}/page-${pageNumber}.${contentType === 'image/jpeg' ? 'jpg' : 'png'}`;
+}
+
+async function processingInputs(record: DocumentRecord, pdfBytes: Uint8Array | undefined): Promise<ProcessingInput[]> {
+  if (record.contentType !== 'application/pdf' || !pdfBytes) {
+    return [{ key: record.sourceKey, contentType: record.contentType as ProcessingInput['contentType'], normalized: false }];
+  }
+
+  const prepared = await preparePdfInputs(pdfBytes);
+  if (prepared.length === 1 && prepared[0].contentType === 'application/pdf') {
+    return [{ key: record.sourceKey, contentType: 'application/pdf', normalized: false }];
+  }
+
+  return Promise.all(prepared.map(async (input, index) => {
+    if (!input.body) throw new Error('Normalized PDF page is missing its image body.');
+    const key = normalizedKey(record.documentId, index + 1, input.contentType);
+    await s3.send(new PutObjectCommand({
+      Bucket: config.dataBucket,
+      Key: key,
+      Body: input.body,
+      ContentType: input.contentType,
+      ServerSideEncryption: 'aws:kms',
+      SSEKMSKeyId: config.kmsKeyArn,
+    }));
+    return { key, contentType: input.contentType, normalized: true };
+  }));
+}
+
+async function startBdaInvocation(documentId: string, pageNumber: number, input: ProcessingInput) {
+  const invocation = await bda.send(new InvokeDataAutomationAsyncCommand({
+    clientToken: `${documentId.replaceAll('-', '')}-${pageNumber}`,
+    dataAutomationConfiguration: { dataAutomationProjectArn: config.bdaProjectArn, stage: 'LIVE' },
+    dataAutomationProfileArn: config.bdaProfileArn,
+    inputConfiguration: { s3Uri: inputUri(input.key) },
+    outputConfiguration: { s3Uri: `${outputPrefix(documentId)}${pageNumber}/` },
+    encryptionConfiguration: { kmsKeyId: config.kmsKeyArn },
+  }));
+  if (!invocation.invocationArn) throw new Error('BDA did not return an invocation ARN.');
+  return { invocationArn: invocation.invocationArn };
+}
+
+function recordInvocations(record: DocumentRecord): BdaInvocation[] {
+  if (record.invocations?.length) return record.invocations;
+  return record.invocationArn ? [{ invocationArn: record.invocationArn }] : [];
 }
 
 function bdaStatusToRecordStatus(status: string | undefined) {
@@ -118,7 +181,7 @@ export async function completeUpload(documentId: string) {
   const record = await getRecord(documentId);
   if (record.status !== 'UPLOAD_PENDING') return publicResponse(record);
 
-  await validateUploadedObject(record);
+  const pdfBytes = await validateUploadedObject(record);
   try {
     await dynamo.send(new UpdateCommand({
       TableName: config.documentsTable,
@@ -133,18 +196,11 @@ export async function completeUpload(documentId: string) {
     throw error;
   }
 
-  let invocationArn: string;
+  let invocations: BdaInvocation[];
+  let inputs: ProcessingInput[];
   try {
-    const invocation = await bda.send(new InvokeDataAutomationAsyncCommand({
-      clientToken: documentId.replaceAll('-', ''),
-      dataAutomationConfiguration: { dataAutomationProjectArn: config.bdaProjectArn, stage: 'LIVE' },
-      dataAutomationProfileArn: config.bdaProfileArn,
-      inputConfiguration: { s3Uri: inputUri(record.sourceKey) },
-      outputConfiguration: { s3Uri: outputPrefix(documentId) },
-      encryptionConfiguration: { kmsKeyId: config.kmsKeyArn },
-    }));
-    if (!invocation.invocationArn) throw new Error('BDA did not return an invocation ARN.');
-    invocationArn = invocation.invocationArn;
+    inputs = await processingInputs(record, pdfBytes);
+    invocations = await Promise.all(inputs.map((input, index) => startBdaInvocation(documentId, index + 1, input)));
   } catch (error) {
     await dynamo.send(new UpdateCommand({
       TableName: config.documentsTable,
@@ -159,15 +215,20 @@ export async function completeUpload(documentId: string) {
   const updated = await dynamo.send(new UpdateCommand({
     TableName: config.documentsTable,
     Key: { documentId },
-    UpdateExpression: 'SET #status = :status, invocationArn = :invocationArn',
+    UpdateExpression: 'SET #status = :status, invocationArn = :invocationArn, invocations = :invocations, normalizedKeys = :normalizedKeys',
     ExpressionAttributeNames: { '#status': 'status' },
-    ExpressionAttributeValues: { ':status': 'PROCESSING', ':invocationArn': invocationArn },
+    ExpressionAttributeValues: {
+      ':status': 'PROCESSING',
+      ':invocationArn': invocations[0].invocationArn,
+      ':invocations': invocations,
+      ':normalizedKeys': inputs.filter((input) => input.normalized).map((input) => input.key),
+    },
     ReturnValues: 'ALL_NEW',
   }));
   return publicResponse(updated.Attributes as DocumentRecord);
 }
 
-async function readBdaOutput(s3Uri: string) {
+async function readS3Json(s3Uri: string) {
   const outputKey = s3LocationToKey(s3Uri);
   const key = outputKey.endsWith('.json')
     ? outputKey
@@ -176,41 +237,74 @@ async function readBdaOutput(s3Uri: string) {
       .find((item): item is string => Boolean(item?.endsWith('.json')));
   if (!key) throw new Error('BDA completed without a JSON output file.');
   const object = await s3.send(new GetObjectCommand({ Bucket: config.dataBucket, Key: key }));
-  const output = JSON.parse(new TextDecoder().decode(await streamToBytes(object.Body))) as unknown;
+  return JSON.parse(new TextDecoder().decode(await streamToBytes(object.Body))) as unknown;
+}
+
+function firstBdaSegment(output: unknown) {
   const metadata = output && typeof output === 'object' ? output as Record<string, unknown> : undefined;
   const assets = Array.isArray(metadata?.output_metadata) ? metadata.output_metadata : [];
   const firstAsset = assets[0] && typeof assets[0] === 'object' ? assets[0] as Record<string, unknown> : undefined;
   const segments = Array.isArray(firstAsset?.segment_metadata) ? firstAsset.segment_metadata : [];
-  const firstSegment = segments[0] && typeof segments[0] === 'object' ? segments[0] as Record<string, unknown> : undefined;
-  const customOutputPath = firstSegment?.custom_output_path;
+  return segments[0] && typeof segments[0] === 'object' ? segments[0] as Record<string, unknown> : undefined;
+}
 
-  if (typeof customOutputPath === 'string') return readBdaOutput(customOutputPath);
-  return output;
+type BdaPageOutputs = { customOutput: unknown; standardOutput?: unknown };
+
+async function readBdaPageOutputs(s3Uri: string): Promise<BdaPageOutputs> {
+  const metadata = await readS3Json(s3Uri);
+  const segment = firstBdaSegment(metadata);
+  const customOutputPath = segment?.custom_output_path;
+  const standardOutputPath = segment?.standard_output_path;
+
+  return {
+    customOutput: typeof customOutputPath === 'string' ? await readS3Json(customOutputPath) : metadata,
+    ...(typeof standardOutputPath === 'string' ? { standardOutput: await readS3Json(standardOutputPath) } : {}),
+  };
 }
 
 export async function getDocument(documentId: string) {
   const record = await getRecord(documentId);
-  if (record.status !== 'PROCESSING' || !record.invocationArn) return publicResponse(record);
+  const invocations = recordInvocations(record);
+  if (record.status !== 'PROCESSING' || !invocations.length) return publicResponse(record);
 
-  const status = await bda.send(new GetDataAutomationStatusCommand({ invocationArn: record.invocationArn }));
-  const nextStatus = bdaStatusToRecordStatus(status.status);
-  if (nextStatus === 'PROCESSING') return publicResponse(record);
+  const statuses = await Promise.all(invocations.map(async (invocation) => bda.send(new GetDataAutomationStatusCommand({ invocationArn: invocation.invocationArn }))));
+  const nextStatuses = statuses.map((status) => bdaStatusToRecordStatus(status.status));
+  if (nextStatuses.some((status) => status === 'PROCESSING')) return publicResponse(record);
 
-  if (nextStatus === 'FAILED') {
+  if (nextStatuses.some((status) => status === 'FAILED')) {
     const updated = await dynamo.send(new UpdateCommand({
       TableName: config.documentsTable,
       Key: { documentId },
       UpdateExpression: 'SET #status = :status, errorCode = :errorCode',
       ExpressionAttributeNames: { '#status': 'status' },
-      ExpressionAttributeValues: { ':status': 'FAILED', ':errorCode': status.status ?? 'Unknown' },
+      ExpressionAttributeValues: { ':status': 'FAILED', ':errorCode': statuses.find((status) => bdaStatusToRecordStatus(status.status) === 'FAILED')?.status ?? 'Unknown' },
       ReturnValues: 'ALL_NEW',
     }));
     return publicResponse(updated.Attributes as DocumentRecord);
   }
 
-  const outputUri = status.outputConfiguration?.s3Uri;
-  if (!outputUri) throw new Error('BDA completed without an output location.');
-  const result = mapBdaResult(await readBdaOutput(outputUri));
+  const nativePdfBytes = record.contentType === 'application/pdf' ? await validateUploadedObject(record) : undefined;
+  const nativePdfText = nativePdfBytes ? await extractNativePdfText(nativePdfBytes) : undefined;
+  const results = await Promise.all(statuses.map(async (status) => {
+    const outputUri = status.outputConfiguration?.s3Uri;
+    if (!outputUri) throw new Error('BDA completed without an output location.');
+    const pageOutputs = await readBdaPageOutputs(outputUri);
+    const expectedResidencePostalCode = bdaResidencePostalCode(pageOutputs.customOutput);
+    const pisOverride = mergePisOcrFallback(
+      extractPisFromStandardOutput(pageOutputs.standardOutput),
+      nativePdfText ? extractPisFromStandardOutput({ document: { representation: { text: nativePdfText } } }) : undefined,
+    );
+    return mapBdaResult(pageOutputs.customOutput, {
+      rgOverride: extractLabeledRgFromStandardOutput(pageOutputs.standardOutput),
+      workCardFormatOverride: extractCtpsFormatFromStandardOutput(pageOutputs.standardOutput) ?? undefined,
+      suppressWorkCardClassification: isCnisOrPisStatementFromStandardOutput(pageOutputs.standardOutput) ?? false,
+      documentTypeOverride: pisOverride ? 'PIS' : undefined,
+      pisOverride: pisOverride ?? undefined,
+      residenceOverride: extractResidenceFromStandardOutput(pageOutputs.standardOutput, expectedResidencePostalCode)
+        ?? (nativePdfText ? extractResidenceFromStandardOutput({ document: { representation: { text: nativePdfText } }, }, expectedResidencePostalCode) : undefined),
+    });
+  }));
+  const result = mergeExtractedDocuments(results);
   const updated = await dynamo.send(new UpdateCommand({
     TableName: config.documentsTable,
     Key: { documentId },

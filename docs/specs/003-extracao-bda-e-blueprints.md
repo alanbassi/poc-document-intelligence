@@ -2,13 +2,13 @@
 
 ## Objetivo
 
-Usar um único projeto BDA com um Blueprint enxuto de documentos de identidade para extrair tipo, nome, CPF, RG, CNH, passaporte, data de nascimento, órgão emissor e UF de PDF, PNG ou JPG/JPEG.
+Usar um único projeto BDA com Blueprints equivalentes para PDF e imagem, extraindo o tipo e os campos aplicáveis a cada documento suportado de PDF, PNG ou JPG/JPEG.
 
 ## Regras
 
 - O BDA recebe o arquivo no S3 e produz a saída no S3.
 - A API inicia o processamento assíncrono e lê a saída ao final.
-- A API apenas adapta a saída do Blueprint ao JSON público; não executa OCR próprio nem completa dados ausentes.
+- A API adapta a saída estruturada ao JSON público, usa a saída OCR padrão do BDA como fallback conservador e não executa um motor OCR próprio nem completa dados ausentes por suposição.
 
 ## Configuração do Blueprint
 
@@ -22,7 +22,7 @@ Será criado um único projeto BDA da PoC e uma única configuração lógica de
 
 | Campo | Tipo | Regra de extração |
 |---|---|---|
-| `documentType` | enum | `RG`, `CIN`, `CPF`, `CNH`, `PASSPORT` ou `UNKNOWN`. Identifica apenas o tipo aparente; não certifica validade. |
+| `documentType` | enum | Tipos suportados, incluindo `CARTAO_DO_CIDADAO`; identifica apenas o tipo aparente e não certifica validade. |
 | `fullName` | texto | Nome completo visível no documento. |
 | `cpf` | texto | CPF visível no documento. |
 | `rg` | texto | Número de RG visível no documento. |
@@ -37,10 +37,22 @@ Será criado um único projeto BDA da PoC e uma única configuração lógica de
 - Extrair somente valores efetivamente visíveis no arquivo.
 - Não deduzir, corrigir, completar ou inventar informações.
 - Quando não encontrar um campo ou não houver segurança para extraí-lo, retorná-lo vazio na saída do BDA; a API o converterá para `null` no JSON público.
-- Manter a classificação como `UNKNOWN` quando não for possível reconhecer o tipo.
+- Manter a classificação como `DESCONHECIDO` quando não for possível reconhecer o tipo.
 - A presença de CPF, nome ou outro dado isolado não transforma um arquivo em documento de identidade válido.
 
 O detalhamento funcional e o contrato lógico do Blueprint estão em [Blueprint BDA de documentos de identidade](../blueprint-bda-documentos-identidade.md).
+
+## Tipos adicionais publicados
+
+A [Spec 016](016-certidao-de-casamento.md) atualiza os dois schemas de Blueprint para incluir `CERTIDAO_DE_CASAMENTO` e os campos do objeto `marriage`. A configuração está aplicada no projeto BDA e na Lambda da AWS.
+
+A [Spec 017](017-novos-tipos-documentais.md) aplica a mesma atualização coordenada para título de eleitor, alistamento militar, comprovante de residência e CRM. Os tipos adicionais não foram adicionados apenas ao prompt: contrato, mapeador, massa sintética e testes evoluíram juntos.
+
+A [Spec 018](018-cartao-do-cidadao.md) acrescenta quatro campos ao Blueprint: número principal, número da via, data de emissão e emissor do Cartão do Cidadão. Eles são extraídos somente quando o cartão for identificado, sem atribuir significado ao número sem rótulo explícito.
+
+A [Spec 019](019-rg-frente-e-verso.md) restringe a leitura de `rg` ao contexto explícito de `REGISTRO GERAL`, `RG` ou rótulo equivalente. Isso evita que um número auxiliar da frente de uma carteira entre em conflito com o RG do verso.
+
+A [Spec 020](020-ctps-fisica-e-digital.md) inclui os campos `workCardFormat`, `workCardNumber`, `workCardSeries`, `workCardState` e `workCardIssueDate`, extraídos apenas de uma CTPS claramente identificada.
 
 ## Saída técnica do BDA
 

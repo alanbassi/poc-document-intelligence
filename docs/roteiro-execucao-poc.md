@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Comprovar a leitura de RG, CIN, CPF, CNH e passaporte em PDF, PNG ou JPG/JPEG e a devolução de JSON padronizado.
+Comprovar a leitura dos documentos suportados pela PoC — RG, CIN, CPF, CNH, passaporte, certidões de casamento e de união estável, título de eleitor, alistamento militar, comprovante de residência, CRM, Cartão do Cidadão e CTPS — e a devolução de JSON padronizado em PDF, PNG ou JPG/JPEG.
 
 ## Componentes mínimos
 
@@ -20,9 +20,9 @@ SPA simples (CloudFront) → API Gateway + Lambda → S3 + KMS + DynamoDB → Be
 ## Entregas
 
 1. Criar bucket S3, API Gateway, Lambda e permissões mínimas com Terraform.
-2. Criar um projeto BDA com uma configuração lógica de documentos de identidade, aplicada em dois Blueprints físicos: PDF e imagem.
+2. Criar um projeto BDA com uma configuração lógica de documentos da PoC, aplicada em dois Blueprints físicos: PDF e imagem.
 3. Criar a tela com três estados: **anexar**, **processando** e **JSON extraído**.
-4. Testar PDFs de uma e duas páginas e imagens PNG/JPG/JPEG com documentos sintéticos ou formalmente autorizados.
+4. Testar PDFs de até cinco páginas e imagens PNG/JPG/JPEG com documentos sintéticos ou formalmente autorizados.
 
 ## Critério de sucesso
 
